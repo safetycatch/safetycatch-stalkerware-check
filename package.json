@@ -1,6 +1,6 @@
 {
   "name": "safetycatch-stalkerware-check",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Survivor-aware check of an Android phone for stalkerware, spyware-like settings and banking-fraud warning signs, run from a computer over USB (ADB). Read-only.",
   "license": "Apache-2.0",
   "type": "module",
@@ -22,6 +22,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
     "build": "node scripts/build.ts",
+    "release:pack": "node scripts/pack.ts",
     "check": "node --run typecheck && node --run test && node --run build",
     "knip": "node scripts/knip.ts",
     "start": "node src/bin.ts"

@@ -37,15 +37,16 @@ You need a computer (Windows, macOS or Linux), a USB cable that carries data, an
    - **Windows:** download the Windows ZIP and unzip it into your Downloads or Desktop folder (safetycatch-phone finds it there). Some phones need the maker's [USB driver](https://developer.android.com/studio/run/oem-usb).
    - **macOS:** download the macOS ZIP, or `brew install --cask android-platform-tools`.
    - **Linux:** download the Linux ZIP, or `sudo apt install adb` (Debian/Ubuntu). If the phone shows "no permissions", follow [Google's Linux setup](https://developer.android.com/studio/run/device) (plugdev group and udev rules).
-3. **This tool.** It is not published to npm yet. From a copy of this repository:
+3. **This tool**, with one command. On Windows, open **Command Prompt** (Start, type `cmd`); on macOS or Linux, open Terminal. The line for the newest version is always on the [latest release](https://github.com/safetycatch/safetycatch-stalkerware-check/releases/latest).
 
    ```sh
-   pnpm install --frozen-lockfile
-   pnpm run build
-   node dist/safetycatch-phone.mjs doctor
+   npm install -g https://github.com/safetycatch/safetycatch-stalkerware-check/releases/download/v0.2.0/safetycatch-stalkerware-check-0.2.0.tgz
+   safetycatch-phone doctor
    ```
 
-   (`npm link` makes the `safetycatch-phone` command available everywhere. With Node 22.18+ you can also run the source directly: `node src/bin.ts doctor`.)
+   If PowerShell answers "running scripts is disabled on this system", use Command Prompt instead: PowerShell blocks the small launcher files npm adds, Command Prompt does not. To remove the tool afterwards: `npm uninstall -g safetycatch-stalkerware-check` (your snapshots and reports stay where you saved them).
+
+   To build it from source instead: `pnpm install --frozen-lockfile`, `pnpm run build`, then `node dist/safetycatch-phone.mjs doctor`. With Node 22.18+ you can also run the source directly: `node src/bin.ts doctor`.
 
 ## Use
 

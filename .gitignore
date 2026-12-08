@@ -9,3 +9,5 @@ Thumbs.db
 safetycatch-phone-snapshot-*/
 safetycatch-phone-report*.html
 safetycatch-phone-report*.json
+# the release download, made by scripts/pack.ts
+release/
