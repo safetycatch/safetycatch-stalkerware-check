@@ -354,6 +354,13 @@ export const en = {
   'rule.app.hidden-icon-nonstore.next':
     'Look for this app in Settings > Apps (you may need to choose "Show system apps"). If you do not recognise it, treat it as a warning sign.',
 
+  'rule.app.secret-code-nonstore.title': 'Hidden app that opens when a secret code is dialled',
+  'rule.app.secret-code-nonstore.what': 'This app was not installed from an app store, has no icon, and is set up to open when a secret code is typed into the phone app.',
+  'rule.app.secret-code-nonstore.why':
+    'Some stalkerware hides its icon and can only be opened by dialling a code such as *#*#543210#*#*, so the person who installed it can get back in while the owner of the phone never sees it. Ordinary apps from outside an app store rarely do this.',
+  'rule.app.secret-code-nonstore.next':
+    'Do not dial codes to test it. Keep this report, and read the safety advice before removing the app: removing it can alert the person who installed it.',
+
   'rule.app.recent-nonstore.title': 'Recently installed from outside an app store',
   'rule.app.recent-nonstore.what': 'This app was installed from outside an app store within the last {days} days.',
   'rule.app.recent-nonstore.why': 'If the phone was out of your sight around that time, the timing may matter.',

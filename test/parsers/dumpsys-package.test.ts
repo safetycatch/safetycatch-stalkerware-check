@@ -91,4 +91,29 @@ describe('parseDumpsysPackage', () => {
     assert.equal(r.looksValid, false);
     assert.match(r.error ?? '', /Can't find service/);
   });
+
+  it('lists receivers for secret dialer codes (the Schemes part of the receiver table)', () => {
+    const dump = [
+      'Receiver Resolver Table:',
+      '  Schemes:',
+      '      android_secret_code:',
+      '        5e6f7a8 com.example.hiddenapp/.DialReceiver filter 1a2b3c4',
+      '          Action: "android.provider.Telephony.SECRET_CODE"',
+      '          Scheme: "android_secret_code"',
+      '          Authority: "543210": -1',
+      '        6f7a8b9 com.android.settings/.TestingSettingsBroadcastReceiver filter 2b3c4d5',
+      '          Action: "android.provider.Telephony.SECRET_CODE"',
+      '  Non-Data Actions:',
+      '      android.intent.action.BOOT_COMPLETED:',
+      '        7a8b9c0 com.example.hiddenapp/.BootReceiver filter 3c4d5e6',
+      '',
+      'Packages:',
+      '  Package [com.example.hiddenapp] (1a2b3c4):',
+      '    userId=10301',
+      '',
+    ].join('\n');
+    const r = parseDumpsysPackage(dump);
+    assert.deepEqual((r.receivers.get('android_secret_code') ?? []).map((e) => e.pkg), ['com.example.hiddenapp', 'com.android.settings']);
+    assert.deepEqual((r.receivers.get('android.intent.action.BOOT_COMPLETED') ?? []).map((e) => e.pkg), ['com.example.hiddenapp']);
+  });
 });

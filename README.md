@@ -40,11 +40,13 @@ You need a computer (Windows, macOS or Linux), a USB cable that carries data, an
 3. **This tool**, with one command. On Windows, open **Command Prompt** (Start, type `cmd`); on macOS or Linux, open Terminal. The line for the newest version is always on the [latest release](https://github.com/safetycatch/safetycatch-stalkerware-check/releases/latest).
 
    ```sh
-   npm install -g https://github.com/safetycatch/safetycatch-stalkerware-check/releases/download/v0.2.0/safetycatch-stalkerware-check-0.2.0.tgz
+   npm install -g https://github.com/safetycatch/safetycatch-stalkerware-check/releases/download/v0.3.0/safetycatch-stalkerware-check-0.3.0.tgz
    safetycatch-phone doctor
    ```
 
    If PowerShell answers "running scripts is disabled on this system", use Command Prompt instead: PowerShell blocks the small launcher files npm adds, Command Prompt does not. To remove the tool afterwards: `npm uninstall -g safetycatch-stalkerware-check` (your snapshots and reports stay where you saved them).
+
+   To check that the file you downloaded was built by this repository's release workflow from the tagged source (optional, needs the [GitHub CLI](https://cli.github.com/)): `gh attestation verify safetycatch-stalkerware-check-0.3.0.tgz -R safetycatch/safetycatch-stalkerware-check`.
 
    To build it from source instead: `pnpm install --frozen-lockfile`, `pnpm run build`, then `node dist/safetycatch-phone.mjs doctor`. With Node 22.18+ you can also run the source directly: `node src/bin.ts doctor`.
 

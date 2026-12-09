@@ -2,7 +2,7 @@ import { APPOPS_QUERIED } from '../adb/policy.ts';
 import { appopsStepId, STEP_IDS } from '../collect/steps.ts';
 import type { IndicatorIndex } from '../iocs/indicators.ts';
 import { parseDevicePolicy } from '../parsers/device-policy.ts';
-import { parseDumpsysPackage, type DumpsysPackageResult } from '../parsers/dumpsys-package.ts';
+import { parseDumpsysPackage, SECRET_CODE_SCHEME, type DumpsysPackageResult } from '../parsers/dumpsys-package.ts';
 import { parseGetprop } from '../parsers/getprop.ts';
 import { parsePmList, type PmListResult } from '../parsers/pm-list.ts';
 import { parseRoles } from '../parsers/roles.ts';
@@ -354,6 +354,17 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
     sources.set('launcher', stateFromRead(launcher.status));
   }
 
+  // --- secret dialer codes ("*#*#<code>#*#*" opens the app) --------------------
+  // Receivers the user (or app) disabled do not count. Unknown when the package dump is missing.
+  let secretCodePkgs: Set<string> | undefined;
+  if (dp) {
+    secretCodePkgs = new Set();
+    for (const e of dp.receivers.get(SECRET_CODE_SCHEME) ?? []) {
+      if (dp.packages.get(e.pkg)?.user0?.disabledComponents.has(e.cls)) continue;
+      secretCodePkgs.add(e.pkg);
+    }
+  }
+
   // --- user CA certificates, network, VPN, services, root -------------------
   const caOut = out(snapshot, STEP_IDS.userCaCerts);
   const ca = caOut ? parseUserCaListing(textOf(caOut), caOut.record?.exitCode) : undefined;
@@ -489,6 +500,7 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
     f.nfcHce = dp ? hceByPkg.has(pkg) : undefined;
     f.nfcPermission = requested ? requested.has(P('NFC')) : undefined;
     f.noLauncherIcon = launcherPkgs ? !disabled && !launcherPkgs.has(pkg) : undefined;
+    f.secretDialCode = secretCodePkgs ? secretCodePkgs.has(pkg) : undefined;
     f.recentlyInstalled = installAgeDays === undefined ? undefined : installAgeDays <= options.recentDays && installAgeDays >= -1;
     f.batteryExempt = idle && idle.status === 'ok' ? idle.user.has(pkg) : undefined;
     f.alwaysOnVpnApp = settingRead('secure/always_on_vpn_app') ? alwaysOnVpnApp === pkg : undefined;

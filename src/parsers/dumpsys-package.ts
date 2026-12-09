@@ -65,6 +65,9 @@ const PACKAGE_HEADER_RE = /^\s{1,6}Package \[([^\]\s]{1,255})\] \(([0-9a-fA-F]{1
 const KV_RE = /^([A-Za-z][A-Za-z0-9_]{0,60})=(.*)$/;
 const USER_LINE_RE = /^User (\d{1,6}): ?(.*)$/;
 const LIST_HEADER_RE = /^(requested permissions|install permissions|runtime permissions|grantedPermissions|declared permissions|disabledComponents|enabledComponents|usesLibraries|usesOptionalLibraries|usesLibraryFiles|usesStaticLibraries|usesSdkLibraries|overlay paths|dynamic libraries|split[A-Za-z ]*|libraries|Queries):\s*$/;
+/** Receiver table key for apps that open when a code is dialled (android.provider.Telephony.SECRET_CODE). */
+export const SECRET_CODE_SCHEME = 'android_secret_code';
+const SECRET_CODE_HEADER_RE = /^(android_secret_code):s*$/;
 const ACTION_HEADER_RE = /^([A-Za-z0-9_]{1,100}(?:\.[A-Za-z0-9_]{1,100}){1,20}):\s*$/;
 const RESOLVER_ENTRY_RE = /^[0-9a-fA-F]{1,16} ([A-Za-z0-9_.]{1,255}\/[A-Za-z0-9_.$]{1,300})(?:\s|$)/;
 const CATEGORY_RE = /^Category: "([A-Za-z0-9_.]{1,200})"/;
@@ -334,7 +337,8 @@ export function parseDumpsysPackage(output: string): DumpsysPackageResult {
         actionName = undefined;
         lastEntry = undefined;
       }
-      const action = ACTION_HEADER_RE.exec(text);
+      // Secret dialer codes (*#*#<code>#*#*) are listed under "Schemes:" by their scheme, which has no dot.
+      const action = ACTION_HEADER_RE.exec(text) ?? (section === 'receivers' ? SECRET_CODE_HEADER_RE.exec(text) : null);
       if (action && action[1] !== undefined) {
         actionName = action[1];
         actionIndent = indent;

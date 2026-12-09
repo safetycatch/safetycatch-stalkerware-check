@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
+### Added
+
+- **Hidden apps that open with a secret dial code** (`app.secret-code-nonstore`, high, heuristic). An app from outside an app store that has no icon and is set up to open when a code such as `*#*#543210#*#*` is dialled is reported. The Catwatchful stalkerware worked this way (TechCrunch, July 2025). Read from the receiver table of `dumpsys package`, which the scan already collects (the `android_secret_code` part was skipped until now); no new command runs on the phone. Tested on written examples of the dump format only, not yet on a phone with such an app.
+- **Signed build provenance** for the release download: `gh attestation verify <file>.tgz -R safetycatch/safetycatch-stalkerware-check` checks that the file was built by this repository's release workflow from the tagged commit.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added

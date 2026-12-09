@@ -60,6 +60,7 @@ export const APP_FACTS = [
   'nfcHce',
   'nfcPermission',
   'noLauncherIcon',
+  'secretDialCode',
   'recentlyInstalled',
   'batteryExempt',
   'alwaysOnVpnApp',

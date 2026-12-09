@@ -266,6 +266,18 @@ export const APP_RULES: readonly AppRule[] = [
     evidence: [],
   },
   {
+    // Catwatchful (TechCrunch, July 2025) and other monitoring apps hide their icon and open only when a code such
+    // as *#*#543210#*#* is dialled.
+    id: 'app.secret-code-nonstore',
+    scope: 'app',
+    category: 'install-source',
+    severity: 'high',
+    confidence: 'heuristic',
+    when: { all: [NONSTORE_APP, 'noLauncherIcon', 'secretDialCode'] },
+    needs: ['packages', 'launcher', 'dumpsysPackage'],
+    evidence: [],
+  },
+  {
     id: 'app.recent-nonstore',
     scope: 'app',
     category: 'install-source',

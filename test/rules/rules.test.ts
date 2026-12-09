@@ -48,6 +48,10 @@ const APP_CASES: Record<string, { yes: AF; no: AF[] }> = {
   'app.sideloaded': { yes: { ...SIDELOADED }, no: [{ ...FROM_STORE }, { ...BUILT_IN }, { ...SIDELOADED, notInstalledForMainUser: true }] },
   'app.installed-by-adb': { yes: { ...SIDELOADED, installedByAdb: true }, no: [{ ...SIDELOADED, installedByAdb: false }] },
   'app.hidden-icon-nonstore': { yes: { ...SIDELOADED, noLauncherIcon: true }, no: [{ ...FROM_STORE, noLauncherIcon: true }] },
+  'app.secret-code-nonstore': {
+    yes: { ...SIDELOADED, noLauncherIcon: true, secretDialCode: true },
+    no: [{ ...SIDELOADED, noLauncherIcon: false, secretDialCode: true }, { ...SIDELOADED, noLauncherIcon: true, secretDialCode: false }, { ...FROM_STORE, noLauncherIcon: true, secretDialCode: true }, { ...BUILT_IN, noLauncherIcon: true, secretDialCode: true }],
+  },
   'app.recent-nonstore': { yes: { ...SIDELOADED, recentlyInstalled: true }, no: [{ ...FROM_STORE, recentlyInstalled: true }] },
   'app.battery-exempt-nonstore': { yes: { ...SIDELOADED, batteryExempt: true }, no: [{ ...FROM_STORE, batteryExempt: true }] },
   'fraud.overlay-accessibility-sms': {

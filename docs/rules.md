@@ -36,6 +36,7 @@ Rule definitions and their texts are licensed Apache-2.0 and CC BY 4.0.
 | `app.sideloaded` | low | heuristic | App installed from outside an app store | outside a store | packages |
 | `app.installed-by-adb` | medium | heuristic | App installed from a computer | installer is `com.android.shell` (adb install) | packages |
 | `app.hidden-icon-nonstore` | medium | heuristic | App from outside an app store has no icon | outside a store, enabled, no launcher activity | packages, launcher |
+| `app.secret-code-nonstore` | high | heuristic | Hidden app that opens when a secret code is dialled | outside a store, no launcher activity, a receiver for `android_secret_code` (dialling `*#*#<code>#*#*`) | packages, launcher, dumpsysPackage |
 | `app.recent-nonstore` | low | heuristic | Recently installed from outside an app store | outside a store, first installed within `--recent-days` (default 30) by the phone's clock | packages, dumpsysPackage |
 | `app.battery-exempt-nonstore` | low | heuristic | App from outside an app store can run in the background all the time | outside a store, user battery-optimisation exemption | packages, deviceIdle |
 | `fraud.overlay-accessibility-sms` | high | heuristic | Warning signs seen in banking-fraud apps | outside a store, Accessibility, overlay and SMS access (or default SMS app) | packages, settings, appops, dumpsysPackage |
