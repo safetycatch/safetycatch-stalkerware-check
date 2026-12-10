@@ -1,6 +1,7 @@
 import { t } from '../i18n/index.ts';
 import type { Severity } from '../rules/types.ts';
 import { sanitizeDisplay, wrap } from '../util/text.ts';
+import type { AccountChecklist } from './checklist.ts';
 import type { Report, ReportFinding } from './report.ts';
 
 // Plain-text report for the terminal. Colour is optional and never the only
@@ -109,6 +110,8 @@ export function renderTerminal(report: Report, options: TerminalOptions): string
   for (const n of report.notChecked) bullet(n.text);
   for (const m of report.manualChecks) para(m);
 
+  lines.push(...checklistLines(report.checklist, width, (text) => paint('heading', text)));
+
   heading(t('report.afterHeading'));
   for (const a of report.after) bullet(a);
 
@@ -119,4 +122,21 @@ export function renderTerminal(report: Report, options: TerminalOptions): string
   for (const l of report.limits) bullet(l);
   lines.push('');
   return `${lines.join('\n')}\n`;
+}
+
+/** The accounts and trackers checklist as terminal lines (also used by `safetycatch-phone checklist`). */
+export function checklistLines(list: AccountChecklist, widthIn: number, bold: (text: string) => string = (x) => x): string[] {
+  const width = Math.max(50, Math.min(widthIn, 110));
+  const s = (text: string): string => sanitizeDisplay(text);
+  const lines: string[] = ['', bold(list.heading.toUpperCase()), bold('-'.repeat(Math.min(list.heading.length, width)))];
+  lines.push(...wrap(s(list.intro), width, '  '));
+  lines.push('');
+  lines.push(...wrap(s(list.caution), width, '  '));
+  list.items.forEach((item, i) => {
+    lines.push('');
+    lines.push(...wrap(`${i + 1}. ${s(item.title)}`, width, '  ').map((l) => bold(l)));
+    lines.push(...wrap(s(item.steps), width, '     '));
+    if (item.link) lines.push(`     ${item.link.label}: ${item.link.url}`);
+  });
+  return lines;
 }

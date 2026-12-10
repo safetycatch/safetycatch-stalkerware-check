@@ -22,5 +22,10 @@ Every external link shown by the tool lives in [`src/i18n/links.ts`](../src/i18n
 | `playProtect` | https://support.google.com/googleplay/answer/2812853 | Google Play Help: Google Play Protect |
 | `advancedProtection` | https://support.google.com/android/answer/16339980 | Android Help: Advanced Protection (and intrusion logging) |
 | `androidVersion` | https://support.google.com/android/answer/7680439 | Android Help: check and update your Android version |
+| `whatsappLinked` | https://faq.whatsapp.com/378279804439436 | WhatsApp Help Center "About linked devices" (page title confirmed 2026-12-10; the steps load with JavaScript and could not be read automatically, so the report names only the "Linked devices" screen) |
+| `googleDevices` | https://support.google.com/accounts/answer/3067630 | Google Account Help: Security & sign-in > Your devices > Manage all devices; tap a device, then Sign out (checked 2026-12-10) |
+| `mapsSharing` | https://support.google.com/maps/answer/7326816 | Google Maps Help: myaccount.google.com > People & sharing > Location Sharing > Manage Location Sharing; lists Find Hub, Maps, Messages, Family Link and Personal Safety (checked 2026-12-10) |
+| `unknownTrackers` | https://support.google.com/android/answer/13658562 | Android Help: Settings > Safety & emergency > Unknown tracker alerts > Scan now; Android 6 and up; about 10 seconds; alerts deleted after 48 hours (checked 2026-12-10) |
+| `appleSafetyCheck` | https://support.apple.com/guide/personal-safety/use-safety-check-ips2aad835e1/web | Apple Personal Safety: Settings > Privacy & Security > Safety Check; iOS 16 or later; Emergency Reset and Manage Sharing & Access (checked 2026-12-10) |
 | `echap` | https://github.com/AssoEchap/stalkerware-indicators | Echap stalkerware indicators (CC BY 4.0) |
 | `ccBy4` | https://creativecommons.org/licenses/by/4.0/ | CC BY 4.0 licence |

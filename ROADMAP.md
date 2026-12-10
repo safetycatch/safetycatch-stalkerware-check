@@ -24,7 +24,7 @@ All strings are in `src/i18n/en.ts`. Priority languages from Coalition Against S
 - **Root-hiding signals**: Magisk hides its package; look at mount namespaces or SELinux status only if it can be done read-only and without false alarms.
 
 ## iOS: what is and is not possible
-A computer can only see what Apple exposes: an (encrypted) backup, sysdiagnose, crash logs and the app list via `libimobiledevice`-style protocols. Consumer stalkerware on iOS usually means a jailbreak (rare now) or, much more often, **account compromise** (iCloud credentials, Family Sharing, Find My sharing, shared Apple ID). Useful future work is an "account check" guide rather than a device scan, plus Lockdown Mode guidance. MVT already handles iOS forensics for experts.
+A computer can only see what Apple exposes: an (encrypted) backup, sysdiagnose, crash logs and the app list via `libimobiledevice`-style protocols. Consumer stalkerware on iOS usually means a jailbreak (rare now) or, much more often, **account compromise** (iCloud credentials, Family Sharing, Find My sharing, shared Apple ID). A first "account check" guide shipped in 0.4.0 (`safetycatch-phone checklist`, including iPhone Safety Check); Lockdown Mode guidance is still future work. MVT already handles iOS forensics for experts.
 
 ## Prior-art check (2026-11-26, about ten minutes) and what we do differently
 

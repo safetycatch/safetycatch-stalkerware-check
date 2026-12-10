@@ -21,6 +21,11 @@ export const LINKS = {
   playProtect: 'https://support.google.com/googleplay/answer/2812853',
   advancedProtection: 'https://support.google.com/android/answer/16339980',
   androidVersion: 'https://support.google.com/android/answer/7680439',
+  whatsappLinked: 'https://faq.whatsapp.com/378279804439436',
+  googleDevices: 'https://support.google.com/accounts/answer/3067630',
+  mapsSharing: 'https://support.google.com/maps/answer/7326816',
+  unknownTrackers: 'https://support.google.com/android/answer/13658562',
+  appleSafetyCheck: 'https://support.apple.com/guide/personal-safety/use-safety-check-ips2aad835e1/web',
   echap: 'https://github.com/AssoEchap/stalkerware-indicators',
   ccBy4: 'https://creativecommons.org/licenses/by/4.0/',
 } as const;

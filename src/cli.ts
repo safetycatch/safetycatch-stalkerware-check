@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { checklistCommand } from './commands/checklist.ts';
 import { collectCommand } from './commands/collect.ts';
 import { CliError, type CliIO, type Flags } from './commands/context.ts';
 import { doctorCommand } from './commands/doctor.ts';
@@ -8,7 +9,7 @@ import { ReadOnlyPolicyError } from './adb/client.ts';
 import { t } from './i18n/index.ts';
 import { PRODUCT } from './product.ts';
 
-const COMMANDS = ['doctor', 'collect', 'scan', 'update-iocs', 'help', 'version'] as const;
+const COMMANDS = ['doctor', 'collect', 'scan', 'checklist', 'update-iocs', 'help', 'version'] as const;
 type Command = (typeof COMMANDS)[number];
 
 /** Which options make sense for which command (anything else is a usage error). */
@@ -16,6 +17,7 @@ const ALLOWED: Record<Command, readonly string[]> = {
   doctor: ['adb', 'serial'],
   collect: ['adb', 'serial', 'out', 'deep'],
   scan: ['adb', 'serial', 'snapshot', 'json', 'html', 'deep', 'iocs', 'recent-days', 'data-dir', 'no-color'],
+  checklist: ['json', 'html', 'no-color'],
   'update-iocs': ['data-dir', 'output'],
   help: [],
   version: [],
@@ -103,6 +105,8 @@ export async function main(argv: readonly string[], io: CliIO): Promise<number> 
         return await collectCommand(io, flags);
       case 'scan':
         return await scanCommand(io, flags);
+      case 'checklist':
+        return checklistCommand(io, flags);
       case 'update-iocs':
         return await updateIocsCommand(io, flags);
     }

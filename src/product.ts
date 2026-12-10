@@ -4,7 +4,7 @@ export const PRODUCT = {
   name: 'SafetyCatch Phone',
   id: 'safetycatch-stalkerware-check',
   cli: 'safetycatch-phone',
-  version: '0.3.0',
+  version: '0.4.0',
 } as const;
 
 export const SNAPSHOT_FORMAT = 'safetycatch-stalkerware-check/snapshot@1';

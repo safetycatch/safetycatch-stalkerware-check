@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-10
+
+### Added
+
+- **Accounts, linked devices and trackers checklist.** Every report now has a section for what adb cannot see, and `safetycatch-phone checklist` prints it on its own (`--html FILE`, `--json`) with no phone, adb or network, so iPhone users can use it too. Six items, each with an official help link: messaging accounts linked to another device (WhatsApp, Signal, Telegram; GhostPairing and Signal QR-code phishing, both reported in 2025), devices signed in to the Google account, Google location sharing, Android's manual unknown-tracker scan, iPhone Safety Check, and shared passwords. It opens with "take a screenshot first, and think about safety: logging out a device can be noticed".
+- Five new verified links in `docs/links.md`. The Google and Apple steps were checked against their help pages on 2026-12-10. The WhatsApp, Signal and Telegram pages could not be read automatically that day, so the checklist names only their "Linked devices" / "Devices" screens; please report wording that has changed.
+
 ## [0.3.0] - 2026-12-09
 
 ### Added

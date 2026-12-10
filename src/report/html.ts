@@ -1,6 +1,7 @@
 import { t } from '../i18n/index.ts';
 import type { Severity } from '../rules/types.ts';
 import { escapeHtml, sanitizeDisplay } from '../util/text.ts';
+import type { AccountChecklist } from './checklist.ts';
 import type { Report, ReportFinding } from './report.ts';
 
 // Self-contained HTML report: no scripts, no external styles, fonts or
@@ -144,6 +145,8 @@ ${app.findings.map((f) => findingHtml(f, 'h4')).join('\n')}</article>`);
   for (const m of report.manualChecks) parts.push(`<p>${e(m)}</p>`);
   parts.push('</section>');
 
+  parts.push(checklistSection(report.checklist));
+
   const listSection = (id: string, title: string, items: string[]): void => {
     parts.push(`<section aria-labelledby="${id}"><h2 id="${id}">${e(title)}</h2><ul>${items.map((i) => `<li>${e(i)}</li>`).join('')}</ul></section>`);
   };
@@ -161,4 +164,41 @@ ${app.findings.map((f) => findingHtml(f, 'h4')).join('\n')}</article>`);
 
 export function renderJson(report: Report): string {
   return `${JSON.stringify(report, null, 2)}\n`;
+}
+
+/** The accounts and trackers checklist as an HTML section. */
+function checklistSection(list: AccountChecklist): string {
+  const items = list.items
+    .map(
+      (item) =>
+        `<li><h3>${e(item.title)}</h3><p>${e(item.steps)}</p>${item.link ? `<p><a href="${escapeHtml(item.link.url)}" rel="noopener noreferrer" referrerpolicy="no-referrer">${e(item.link.label)}</a></p>` : ''}</li>`,
+    )
+    .join('\n');
+  return `<section aria-labelledby="checklist-h"><h2 id="checklist-h">${e(list.heading)}</h2>
+<p>${e(list.intro)}</p>
+<p class="warning">${e(list.caution)}</p>
+<ol class="checklist">${items}</ol>
+</section>`;
+}
+
+/** A stand-alone HTML page with only the checklist (`safetycatch-phone checklist --html`). */
+export function renderChecklistHtml(list: AccountChecklist): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>${e(list.heading)}</title>
+<style>${CSS}</style>
+</head>
+<body>
+<main>
+${checklistSection(list)}
+</main>
+</body>
+</html>
+`;
 }

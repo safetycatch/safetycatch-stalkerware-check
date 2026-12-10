@@ -40,13 +40,13 @@ You need a computer (Windows, macOS or Linux), a USB cable that carries data, an
 3. **This tool**, with one command. On Windows, open **Command Prompt** (Start, type `cmd`); on macOS or Linux, open Terminal. The line for the newest version is always on the [latest release](https://github.com/safetycatch/safetycatch-stalkerware-check/releases/latest).
 
    ```sh
-   npm install -g https://github.com/safetycatch/safetycatch-stalkerware-check/releases/download/v0.3.0/safetycatch-stalkerware-check-0.3.0.tgz
+   npm install -g https://github.com/safetycatch/safetycatch-stalkerware-check/releases/download/v0.4.0/safetycatch-stalkerware-check-0.4.0.tgz
    safetycatch-phone doctor
    ```
 
    If PowerShell answers "running scripts is disabled on this system", use Command Prompt instead: PowerShell blocks the small launcher files npm adds, Command Prompt does not. To remove the tool afterwards: `npm uninstall -g safetycatch-stalkerware-check` (your snapshots and reports stay where you saved them).
 
-   To check that the file you downloaded was built by this repository's release workflow from the tagged source (optional, needs the [GitHub CLI](https://cli.github.com/)): `gh attestation verify safetycatch-stalkerware-check-0.3.0.tgz -R safetycatch/safetycatch-stalkerware-check`.
+   To check that the file you downloaded was built by this repository's release workflow from the tagged source (optional, needs the [GitHub CLI](https://cli.github.com/)): `gh attestation verify safetycatch-stalkerware-check-0.4.0.tgz -R safetycatch/safetycatch-stalkerware-check`.
 
    To build it from source instead: `pnpm install --frozen-lockfile`, `pnpm run build`, then `node dist/safetycatch-phone.mjs doctor`. With Node 22.18+ you can also run the source directly: `node src/bin.ts doctor`.
 
@@ -60,19 +60,21 @@ You need a computer (Windows, macOS or Linux), a USB cable that carries data, an
 5. **Make the report from the snapshot:**
    `safetycatch-phone scan --snapshot my-phone-snapshot --html report.html`
    Or check the phone directly: `safetycatch-phone scan`
+6. **Check your accounts too:** `safetycatch-phone checklist` (also part of every report). It needs no phone connection, so it works for iPhone users as well.
 
 | Command | What it does |
 | --- | --- |
 | `safetycatch-phone doctor [--adb PATH] [--serial ID]` | Finds adb, checks a phone is connected and allowed, explains any problem |
 | `safetycatch-phone collect [--out DIR] [--deep]` | Saves raw read-only outputs, `manifest.json` and `SHA256SUMS` to a new folder |
 | `safetycatch-phone scan [--snapshot DIR] [--json] [--html FILE] [--deep] [--recent-days N] [--iocs FILE]` | Analyses a snapshot or the connected phone; prints a report, or JSON with `--json` |
+| `safetycatch-phone checklist [--html FILE] [--json]` | Prints the accounts, linked devices and trackers checklist (see below); needs no phone, adb or network |
 | `safetycatch-phone update-iocs [--data-dir DIR] [--output FILE]` | Downloads the newest Echap indicators (the only network command) |
 
 `--deep` also computes the SHA-256 of each installed (third-party) app file *on the phone* (`sha256sum`, read-only) and compares it with Echap's known samples. It takes longer and copies nothing off the phone.
 
 Exit codes: `0` finished (findings or not), `1` could not finish, `2` wrong command or option.
 
-The report always starts with safety advice, then: summary, apps to look at, phone settings to look at, good signs, what could not be checked (with manual steps where possible), what to do after the check, what data was used, and limitations. The HTML report is a single file with no scripts and no external resources.
+The report always starts with safety advice, then: summary, apps to look at, phone settings to look at, good signs, what could not be checked (with manual steps where possible), the accounts and trackers checklist, what to do after the check, what data was used, and limitations. The HTML report is a single file with no scripts and no external resources.
 
 ## Privacy
 
@@ -91,6 +93,19 @@ Only `safetycatch-phone update-iocs` uses the network, and only when you run it:
 
 Nothing about you or the phone is sent (the User-Agent is `safetycatch-stalkerware-check/<version>`). Downloads are HTTPS-only, refuse redirects, have timeouts and size caps, and are checked before they replace the copy you have. The result is stored in your user data folder (`%LOCALAPPDATA%\safetycatch-stalkerware-check` on Windows, `~/Library/Application Support/safetycatch-stalkerware-check` on macOS, `~/.local/share/safetycatch-stalkerware-check` on Linux, or `SAFETYCATCH_PHONE_DATA_DIR`). A pinned copy ships in `data/`, so the tool works fully offline.
 
+### Accounts, linked devices and trackers
+
+Many people are watched without any app on their phone. The report (and `safetycatch-phone checklist` on its own) walks through six things to look at by hand, each with the official help page:
+
+1. WhatsApp, Signal and Telegram sessions on another computer or phone ("Linked devices" / "Devices"). Pairing a victim's account to an attacker's browser is a 2025 attack (GhostPairing, reported by Malwarebytes in December 2025; Signal QR-code phishing, reported by Google in February 2025).
+2. Devices signed in to the Google account.
+3. Google location sharing, and the other apps that can share location.
+4. Android's manual scan for unknown trackers.
+5. Safety Check on an iPhone.
+6. Shared or guessed passwords.
+
+It starts by asking you to take a screenshot first and to think about safety, because logging a device out or stopping sharing can be noticed. The Google and Apple steps were checked against their help pages on 2026-12-10; the WhatsApp, Signal and Telegram help pages could not be read automatically that day, so for those apps only the name of the screen is given (see [docs/links.md](docs/links.md)).
+
 ## Limitations
 
 - It only knows the stalkerware on Echap's public list and the warning signs in [docs/rules.md](docs/rules.md). New, custom or well-hidden tools can be missed. **A clean result is not proof** that a phone is free of monitoring.
@@ -99,7 +114,7 @@ Nothing about you or the phone is sent (the User-Agent is `safetycatch-stalkerwa
 - Apps are shown by package name (for example `com.example.app`), which can differ from the name on screen. App labels need APK parsing (see [ROADMAP.md](ROADMAP.md)).
 - Signing-certificate checks against Echap's certificate list are not done yet (they need the APK files; see the roadmap).
 - Turning on USB debugging is itself visible on the phone, and a sophisticated monitoring app could notice it.
-- Someone can also monitor a person through shared accounts (Google, iCloud), cloud backups, a second device or a tracker. This tool does not check those.
+- Someone can also monitor a person through shared accounts (Google, iCloud), cloud backups, a second device or a tracker. This tool cannot check those itself; the checklist shows how to look at them by hand.
 - iOS is not supported (see [ROADMAP.md](ROADMAP.md) for what is and is not possible).
 - Not a forensic tool: for court-grade evidence, consult an expert.
 

@@ -81,6 +81,11 @@ export const en = {
   'link.ceta': 'Clinic to End Tech Abuse (Cornell): guides for checking phones and accounts',
   'link.hotline': 'National Domestic Violence Hotline (USA): chat, text or call',
   'link.refuge': 'Refuge Tech Safety (UK): guides to secure your phone',
+  'link.whatsappLinked': 'WhatsApp Help: about linked devices',
+  'link.googleDevices': 'Google Account Help: see devices with account access',
+  'link.mapsSharing': 'Google Maps Help: share your location, and stop sharing',
+  'link.unknownTrackers': 'Android Help: unknown tracker alerts and manual scan',
+  'link.appleSafetyCheck': 'Apple Personal Safety: Safety Check on iPhone',
 
   // Summary
   'summary.critical.one': 'We found an app that matches a published list of stalkerware.',
@@ -149,7 +154,33 @@ export const en = {
   'limits.root': 'Without root access, adb cannot look inside other apps, their files or their network traffic.',
   'limits.users': 'It checks the phone’s main user. Other users and work profiles are only partly checked.',
   'limits.names': 'Apps are shown by their package name (for example com.example.app), which can be different from the name you see on the screen.',
-  'limits.accounts': 'Someone can also monitor you through shared accounts, cloud backups or a second device. A clean result here does not rule that out.',
+  'limits.accounts': 'Someone can also monitor you through shared accounts, cloud backups or a second device. A clean result here does not rule that out. The checklist "Accounts, linked devices and trackers" shows how to look at those yourself.',
+
+  // Accounts, linked devices and trackers (things adb cannot see). Steps for Google and Apple were
+  // checked against the linked help pages on 2026-12-10; see docs/links.md.
+  'checklist.heading': 'Accounts, linked devices and trackers: check these yourself',
+  'checklist.intro':
+    'Someone can watch you without any app on this phone: through a messaging account linked to their computer, a shared Google or Apple account, location sharing or a hidden tracker. This tool cannot see those, but you can check them in a few minutes. Works for Android and iPhone.',
+  'checklist.caution':
+    'Before you remove or log out anything: take a screenshot of what you see, and think about your safety. Logging out a device or stopping location sharing can be noticed by the other person. It is fine to only look for now.',
+  'checklist.messaging.title': 'Messaging apps linked to another phone or computer',
+  'checklist.messaging.steps':
+    'WhatsApp, Signal and Telegram can each be used on other devices at the same time as your phone. Anyone with a linked device can read new messages. In WhatsApp and Signal, open Settings (or the menu) and look for "Linked devices"; in Telegram, open Settings and look for "Devices". Look for any computer, browser or tablet you do not recognise, and the time it was last active.',
+  'checklist.google.title': 'Devices signed in to your Google account',
+  'checklist.google.steps':
+    'Go to your Google Account, tap Security & sign-in, and on the Your devices panel select Manage all devices. A phone, computer or browser you do not recognise can see your email, photos, backups and location history. Tapping a device and then Sign out removes it.',
+  'checklist.location.title': 'Who can see your location',
+  'checklist.location.steps':
+    'Go to myaccount.google.com, choose People & sharing, then Location Sharing, then Manage Location Sharing, and look at the list of people. Location can also be shared through Find Hub, Google Maps, Messages, Family Link and Personal Safety, so check those apps too.',
+  'checklist.trackers.title': 'A hidden tracker (such as a tag in a bag or car)',
+  'checklist.trackers.steps':
+    'On Android 6 and up: open Settings, tap Safety & emergency, then Unknown tracker alerts, then Scan now. The scan takes about 10 seconds; keep the phone near your things. The same screen lists past tracker alerts (they are deleted after 48 hours).',
+  'checklist.iphone.title': 'If you also use an iPhone',
+  'checklist.iphone.steps':
+    'On iOS 16 or later, go to Settings > Privacy & Security > Safety Check. "Manage Sharing & Access" lets you review which people and apps you share with and which devices are connected to your Apple Account, one by one. "Emergency Reset" stops all sharing at once, which the other person may notice.',
+  'checklist.passwords.title': 'Shared or guessed passwords',
+  'checklist.passwords.steps':
+    'If someone knows your Google, Apple or messaging password, or the PIN of this phone, they can see a lot from their own device. Changing the password and turning on 2-step verification signs them out, and they may notice. A support organisation can help you plan when to do this.',
 
   // Install sources (for app headings)
   'install.system': 'part of the phone’s built-in software',
@@ -508,6 +539,8 @@ Usage:
   safetycatch-phone collect [--out DIR]    Save a snapshot of the phone (read-only) to a folder
   safetycatch-phone scan                   Check the connected phone now
   safetycatch-phone scan --snapshot DIR    Check a saved snapshot (no phone needed)
+  safetycatch-phone checklist              Check linked devices, location sharing and trackers
+                                           yourself (Android or iPhone; no phone connection needed)
   safetycatch-phone update-iocs            Download the newest stalkerware list (uses the internet)
 
 Options:
