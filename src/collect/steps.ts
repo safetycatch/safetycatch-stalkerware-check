@@ -40,6 +40,7 @@ export const STEP_IDS = {
   services: 'service_list',
   su: 'which_su',
   apkHashes: 'deep_apk_sha256',
+  apkCerts: 'deep_apk_certs',
 } as const;
 
 export function appopsStepId(op: string): string {
@@ -84,11 +85,15 @@ export const SETTINGS_STEP = { id: STEP_IDS.settings, file: 'settings.txt', labe
 /** --deep: SHA-256 of installed app files, computed on the phone. */
 export const APK_HASH_STEP = { id: STEP_IDS.apkHashes, file: 'deep_apk_sha256.txt', labelKey: 'collect.step.hashes' as MessageKey };
 
+/** --deep: signing-certificate fingerprints of installed app files, worked out on the computer from small reads. */
+export const APK_CERT_STEP = { id: STEP_IDS.apkCerts, file: 'deep_apk_certs.txt', labelKey: 'collect.step.certificates' as MessageKey };
+
 /** Every file name a snapshot may contain (used to read snapshots safely). */
 export function knownSnapshotFiles(): Map<string, string> {
   const map = new Map<string, string>();
   for (const s of COLLECT_STEPS) map.set(s.id, s.file);
   map.set(SETTINGS_STEP.id, SETTINGS_STEP.file);
   map.set(APK_HASH_STEP.id, APK_HASH_STEP.file);
+  map.set(APK_CERT_STEP.id, APK_CERT_STEP.file);
   return map;
 }

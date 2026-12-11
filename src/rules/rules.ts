@@ -71,6 +71,27 @@ export const APP_RULES: readonly AppRule[] = [
     needs: ['apkHashes'],
     evidence: ['sample', 'apkHash'], link: 'casSurvivors',
   },
+  {
+    // The signing certificate stays the same when a seller renames the app or its package, which the name list misses.
+    id: 'ioc.stalkerware-cert',
+    scope: 'app',
+    category: 'indicator',
+    severity: 'critical',
+    confidence: 'indicator',
+    when: 'indicatorCert',
+    needs: ['apkCerts'],
+    evidence: ['certificate', 'installer', 'capabilities'], link: 'casSurvivors',
+  },
+  {
+    id: 'ioc.watchware-cert',
+    scope: 'app',
+    category: 'indicator',
+    severity: 'high',
+    confidence: 'indicator',
+    when: { all: ['indicatorCertWatchware', { not: 'indicatorCert' }, { not: 'indicatorWatchware' }, { not: 'indicatorStalkerware' }] },
+    needs: ['apkCerts', 'packages'],
+    evidence: ['certificate', 'installer', 'capabilities'], link: 'casSurvivors',
+  },
 
   // --- powerful access --------------------------------------------------------
   {
@@ -132,6 +153,18 @@ export const APP_RULES: readonly AppRule[] = [
     when: { all: [STORE_APP, 'notificationListener'] },
     needs: ['packages', 'settings'],
     evidence: ['notificationListeners'],
+  },
+  {
+    // Android 13 and later refuse Accessibility and notification access to an app installed from a file until someone
+    // opens the app's page in Settings and chooses "Allow restricted settings". Having the access means that was done.
+    id: 'app.restricted-setting-unlocked',
+    scope: 'app',
+    category: 'app-access',
+    severity: 'high',
+    confidence: 'heuristic',
+    when: { all: [NONSTORE_APP, 'installedFromFile', { any: ['accessibility', 'notificationListener'] }] },
+    needs: ['packages', 'dumpsysPackage', 'settings', 'getprop'],
+    evidence: ['installer', 'accessibilityServices', 'notificationListeners'],
   },
   {
     id: 'app.device-admin-nonstore',
@@ -254,6 +287,29 @@ export const APP_RULES: readonly AppRule[] = [
     when: { all: [NONSTORE_APP, 'installedByAdb'] },
     needs: ['packages'],
     evidence: [],
+  },
+  {
+    // Installing over a cable needs the unlocked phone in hand; with strong access on top it is how monitoring apps are planted.
+    id: 'app.adb-strong-access',
+    scope: 'app',
+    category: 'install-source',
+    severity: 'high',
+    confidence: 'heuristic',
+    when: { all: [NONSTORE_APP, 'installedByAdb', STRONG_ACCESS] },
+    needs: ['packages', 'settings'],
+    evidence: ['installer', 'installTime', 'capabilities'],
+  },
+  {
+    // An app from outside a store that exists only in another profile (Private Space, work profile, second user).
+    // What it may do there is not read: the access checks look at the main user.
+    id: 'app.other-profile-nonstore',
+    scope: 'app',
+    category: 'install-source',
+    severity: 'medium',
+    confidence: 'heuristic',
+    when: { all: ['nonStore', 'onlyInOtherProfile'] },
+    needs: ['packages', 'dumpsysPackage'],
+    evidence: ['otherProfiles', 'installer', 'installTime'],
   },
   {
     id: 'app.hidden-icon-nonstore',
@@ -401,6 +457,7 @@ export const DEVICE_RULES: readonly DeviceRule[] = [
   { id: 'device.patch-very-old', scope: 'device', category: 'device', severity: 'medium', confidence: 'heuristic', when: 'patchVeryOld', needs: ['getprop'], evidence: ['patch'], link: 'androidVersion' },
   { id: 'device.android-unsupported', scope: 'device', category: 'device', severity: 'medium', confidence: 'heuristic', when: 'androidUnsupported', needs: ['getprop'], evidence: ['android'], link: 'androidVersion' },
   { id: 'device.root-signs', scope: 'device', category: 'device', severity: 'high', confidence: 'heuristic', when: 'rootSigns', needs: ['packages'], evidence: ['root'] },
+  { id: 'device.extra-profile-present', scope: 'device', category: 'device', severity: 'low', confidence: 'heuristic', when: 'extraProfiles', needs: ['dumpsysPackage'], evidence: ['profiles'] },
   { id: 'device.bootloader-unlocked', scope: 'device', category: 'device', severity: 'medium', confidence: 'heuristic', when: 'bootloaderUnlocked', needs: ['getprop'], evidence: ['boot'] },
   {
     id: 'device.advanced-protection-off',

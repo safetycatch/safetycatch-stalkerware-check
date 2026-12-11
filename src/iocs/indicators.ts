@@ -167,17 +167,34 @@ export function parseIndicatorJson(text: string): IndicatorSet {
   return { format: INDICATORS_FORMAT, source, apps, samples };
 }
 
+/**
+ * Certificates whose private key is public: the four test keys in the Android
+ * source tree (build/target/product/security: testkey, platform, shared,
+ * media; fingerprints computed from those files on 2026-12-11). Anyone can
+ * sign an app with them, and hobby apps and custom system images do, so a
+ * match says nothing about who made an app. They are never matched, even if
+ * an indicator list names one.
+ */
+export const PUBLIC_TEST_CERTIFICATES: ReadonlySet<string> = new Set([
+  '61ED377E85D386A8DFEE6B864BD85B0BFAA5AF81',
+  '27196E386B875E76ADF700E7EA84E4C6EEE33DFA',
+  '5B368CFF2DA2686996BC95EAC190EAA4F5630FE5',
+  'B79DF4A82E90B57EA76525AB7037AB238A42F5D3',
+]);
+
 /** Fast lookups built once per scan. */
 export class IndicatorIndex {
   readonly set: IndicatorSet;
   readonly byPackage: Map<string, IndicatorApp[]>;
   readonly bySha256: Map<string, IndicatorSample>;
+  readonly byCertificate: Map<string, IndicatorApp[]>;
   readonly appByName: Map<string, IndicatorApp>;
 
   constructor(set: IndicatorSet) {
     this.set = set;
     this.byPackage = new Map();
     this.bySha256 = new Map();
+    this.byCertificate = new Map();
     this.appByName = new Map();
     for (const app of set.apps) {
       this.appByName.set(app.name, app);
@@ -186,12 +203,24 @@ export class IndicatorIndex {
         if (!list.includes(app)) list.push(app);
         this.byPackage.set(pkg, list);
       }
+      for (const cert of app.certificates) {
+        const key = cert.toUpperCase();
+        if (PUBLIC_TEST_CERTIFICATES.has(key)) continue;
+        const list = this.byCertificate.get(key) ?? [];
+        if (!list.includes(app)) list.push(app);
+        this.byCertificate.set(key, list);
+      }
     }
     for (const s of set.samples) this.bySha256.set(s.sha256, s);
   }
 
   matchPackage(pkg: string): IndicatorApp[] {
     return this.byPackage.get(pkg) ?? [];
+  }
+
+  /** Indicator apps signed with this certificate (SHA-1 fingerprint, any case). */
+  matchCertificate(sha1: string): IndicatorApp[] {
+    return this.byCertificate.get(sha1.toUpperCase()) ?? [];
   }
 
   matchSha256(sha256: string): IndicatorSample | undefined {

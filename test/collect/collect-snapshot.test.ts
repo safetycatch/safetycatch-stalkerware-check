@@ -45,7 +45,7 @@ describe('collect', () => {
       assert.equal(snap.integrity.status, 'verified');
       const fromCollect = analyse(snap, pinnedIndicators(), { recentDays: 30, now: FIXED_NOW, deep: false });
       const direct = scanFixture('stalkerware');
-      const ids = (r: typeof direct): string[] => r.apps.flatMap((a) => a.findings.map((f) => `${a.pkg}:${f.ruleId}`)).filter((x) => !x.endsWith('apk-hash')).sort();
+      const ids = (r: typeof direct): string[] => r.apps.flatMap((a) => a.findings.map((f) => `${a.pkg}:${f.ruleId}`)).filter((x) => !x.endsWith('apk-hash') && !x.endsWith('stalkerware-cert')).sort();
       assert.deepEqual(ids(fromCollect), ids(direct));
       assert.deepEqual(fromCollect.deviceFindings.map((f) => f.ruleId), direct.deviceFindings.map((f) => f.ruleId));
     } finally {

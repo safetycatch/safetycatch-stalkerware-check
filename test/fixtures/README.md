@@ -7,7 +7,7 @@ Package names of well-known apps (WhatsApp, Spotify, Bitwarden, ...) are used to
 | Folder | Phone | What it tests |
 | --- | --- | --- |
 | `snapshots/clean` | Samsung Galaxy A54, Android 15 | No findings; good signs; CA folder not readable ("could not check") |
-| `snapshots/stalkerware` | Samsung Galaxy A12, Android 11 | Echap-listed package (TheTruthSpy family), hidden icon, Accessibility, notification access, device admin, Play Protect off, old patch; `--deep` hash match; Android 11 dump layout |
+| `snapshots/stalkerware` | Samsung Galaxy A12, Android 11 | Echap-listed package (TheTruthSpy family), hidden icon, Accessibility, notification access, device admin, Play Protect off, old patch; `--deep` hash match and signing-certificate match (one certificate fingerprint from Echap's list; the second line is made up); Android 11 dump layout |
 | `snapshots/banking-trojan` | Redmi Note 12, Android 13 | Dropper with "install unknown apps" installs an app with Accessibility, overlay, default-SMS role and an NFC card-emulation service |
 | `snapshots/ca-vpn` | motorola edge 40, Android 15 | User CA certificates plus always-on VPN with lockdown, global proxy, custom Private DNS, wireless debugging, USB install verification off |
 | `snapshots/malformed` | (generic) | CRLF/CRCRLF line endings, garbage and binary noise, unterminated property, package dump cut off mid-package, unsupported commands, empty and missing files, hostile settings value, HTML/terminal injection strings |

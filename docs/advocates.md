@@ -18,7 +18,7 @@ safetycatch-phone scan --snapshot case-123-2026-11-26 --html case-123-report.htm
 ```
 
 - `collect` keeps the raw outputs. You can re-scan later with newer indicators (`safetycatch-phone update-iocs` on a computer with internet, then scan again) without the phone.
-- `--deep` also fingerprints app files on the phone (slower). Use it when an app looks suspicious but is not on the list.
+- `--deep` also fingerprints app files on the phone and reads who signed them (slower). Use it when an app looks suspicious but is not on the list: sellers rename their apps, but keep signing them with the same certificate.
 - `--recent-days N` changes what counts as "recently installed" (default 30). Match it to when the survivor thinks the phone was out of their sight.
 
 ## Reading the report

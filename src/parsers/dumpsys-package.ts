@@ -38,6 +38,8 @@ interface DumpsysPackageInfo {
   /** Install-time and runtime permissions granted (runtime: user 0 only). */
   grantedPermissions: Set<string>;
   user0?: PackageUserState;
+  /** Users and profiles other than the main user (work profile, Private Space, second user, clone): is the app installed there? */
+  otherUsers: Map<number, boolean | undefined>;
   /** The block was cut off before it ended. */
   truncated: boolean;
 }
@@ -112,7 +114,7 @@ function newPackage(pkg: string): DumpsysPackageInfo {
     flags: new Set(),
     privateFlags: new Set(),
     requestedPermissions: new Set(),
-    grantedPermissions: new Set(),
+    grantedPermissions: new Set(), otherUsers: new Map(),
     truncated: false,
   };
 }
@@ -252,6 +254,8 @@ export function parseDumpsysPackage(output: string): DumpsysPackageResult {
             if (t !== undefined) state.firstInstallTime = t;
           }
           pkgInfo.user0 = state;
+        } else if (pkgInfo.otherUsers.size < 32) {
+          pkgInfo.otherUsers.set(currentUser, boolOf(parseKvPairs(user[2] ?? '').get('installed')));
         }
         continue;
       }

@@ -8,6 +8,7 @@ import { parsePmList, type PmListResult } from '../parsers/pm-list.ts';
 import { parseRoles } from '../parsers/roles.ts';
 import { parseSettingsFile, splitComponentList, type SettingsResult } from '../parsers/settings.ts';
 import {
+  parseApkCerts,
   parseAppOpsQuery,
   parseDeviceIdleWhitelist,
   parseDeviceTime,
@@ -193,7 +194,7 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
     sources,
     apps: new Map(),
     facts: {},
-    details: { userCaFiles: [], vpnInterfaces: [], suPaths: [], rootApps: [], bootSignals: [], intrusionLoggingService: false, playProtectValues: [] },
+    details: { userCaFiles: [], vpnInterfaces: [], suPaths: [], rootApps: [], bootSignals: [], intrusionLoggingService: false, playProtectValues: [], otherUsers: [] },
     nowMs,
     nowSource,
     recentDays: options.recentDays,
@@ -401,6 +402,14 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
   if (hashes) sources.set('apkHashes', { status: hashes.errors > 0 ? 'partial' : 'ok' });
   else if (!options.deepRequested) sources.set('apkHashes', { status: 'not-requested' });
 
+  // --- deep: who signed each app file -----------------------------------------
+  const certOut = out(snapshot, STEP_IDS.apkCerts);
+  const certs = certOut ? parseApkCerts(certOut.stdout) : undefined;
+  if (certs) {
+    if (certs.certificates.size === 0 && (certs.failed.size > 0 || certs.errors > 0)) sources.set('apkCerts', { status: 'error', detail: 'no app file could be read' });
+    else sources.set('apkCerts', { status: certs.failed.size > 0 || certs.errors > 0 ? 'partial' : 'ok' });
+  } else if (!options.deepRequested) sources.set('apkCerts', { status: 'not-requested' });
+
   // --- HCE services from the package dump -------------------------------------
   const hceByPkg = new Map<string, string[]>();
   for (const action of ['android.nfc.cardemulation.action.HOST_APDU_SERVICE', 'android.nfc.cardemulation.action.OFF_HOST_APDU_SERVICE']) {
@@ -439,6 +448,8 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
       disabled,
       dataTruncated: info?.truncated === true || (dp !== undefined && !info),
       indicatorMatches: options.indicators.matchPackage(pkg),
+      certMatches: [],
+      otherUsers: info ? [...info.otherUsers].filter(([, installed]) => installed === true).map(([id]) => id) : [],
       details: {
         accessibilityServices: (accessibilityServices ?? []).filter((c) => c.pkg === pkg).map((c) => c.component),
         notificationListeners: (notificationListeners ?? []).filter((c) => c.pkg === pkg).map((c) => c.component),
@@ -464,6 +475,18 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
         if (sample) app.sampleMatch = sample;
       }
     }
+    // undefined = the app file's signature could not be read: "could not check", never "no match".
+    let certChecked: boolean | undefined = certs ? false : undefined;
+    if (certs && path !== undefined) {
+      const list = certs.certificates.get(path);
+      if (list) {
+        app.certSha1 = list;
+        for (const sha1 of list) for (const match of options.indicators.matchCertificate(sha1)) if (!app.certMatches.includes(match)) app.certMatches.push(match);
+        certChecked = true;
+      } else if (certs.failed.has(path) || (system === false && path.startsWith('/data/app/'))) {
+        certChecked = undefined;
+      }
+    }
 
     const f = app.facts;
     const hasPerm = (perm: string): boolean | undefined => (granted ? granted.has(perm) : undefined);
@@ -474,6 +497,12 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
     f.indicatorStalkerware = app.indicatorMatches.some((m) => m.type === 'stalkerware');
     f.indicatorWatchware = app.indicatorMatches.some((m) => m.type === 'watchware');
     f.indicatorSample = hashes ? app.sampleMatch !== undefined : undefined;
+    f.indicatorCert = certChecked === undefined ? undefined : app.certMatches.some((m) => m.type === 'stalkerware');
+    f.indicatorCertWatchware = certChecked === undefined ? undefined : app.certMatches.some((m) => m.type === 'watchware');
+    f.onlyInOtherProfile = info?.user0 ? info.user0.installed === false && app.otherUsers.length > 0 : undefined;
+    // Android 13 and later record how an app arrived; 3 = a file on the phone, 4 = a downloaded file.
+    // Those are the installs "restricted settings" applies to.
+    f.installedFromFile = sdk === undefined ? undefined : sdk < 33 ? false : info && !info.truncated ? info.packageSource === 3 || info.packageSource === 4 : undefined;
     f.accessibility = accessibilityServices ? app.details.accessibilityServices.length > 0 : undefined;
     f.notificationListener = notificationListeners ? app.details.notificationListeners.length > 0 : undefined;
     f.deviceAdmin = dpmOk ? adminsByPkg.has(pkg) : undefined;
@@ -510,6 +539,25 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
 
   // --- device facts ------------------------------------------------------------
   const df = model.facts;
+
+  // Other users and profiles (work profile, Private Space, second user, clone), from the package dump.
+  if (dp) {
+    const users = new Map<number, { id: number; apps: number; onlyThere: number; onlyThereNonStore: number }>();
+    for (const [pkg, info] of dp.packages) {
+      for (const [id, installed] of info.otherUsers) {
+        const u = users.get(id) ?? { id, apps: 0, onlyThere: 0, onlyThereNonStore: 0 };
+        users.set(id, u);
+        if (installed !== true) continue;
+        u.apps++;
+        if (info.user0?.installed === false) {
+          u.onlyThere++;
+          if (model.apps.get(pkg)?.facts.nonStore === true) u.onlyThereNonStore++;
+        }
+      }
+    }
+    model.details.otherUsers = [...users.values()].sort((a, b) => a.id - b.id).slice(0, 16);
+    df.extraProfiles = users.size > 0 ? true : dp.truncated ? undefined : false;
+  }
   const pv = setting('global/package_verifier_enable');
   const pc = setting('global/package_verifier_user_consent');
   const pvRead = settingRead('global/package_verifier_enable') || settingRead('global/package_verifier_user_consent');

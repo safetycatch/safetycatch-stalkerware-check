@@ -51,6 +51,7 @@ describe('fixture: indicator-listed stalkerware (Android 11)', () => {
       'app.usage-access-nonstore',
       'fraud.overlay-accessibility-sms',
       'ioc.stalkerware-apk-hash',
+      'ioc.stalkerware-cert',
       'ioc.stalkerware-package',
     ]);
   });

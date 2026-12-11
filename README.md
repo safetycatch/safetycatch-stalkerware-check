@@ -20,7 +20,7 @@ Every check is a declarative rule with an id, a severity (`safe`, `low`, `medium
 
 | Area | Checks |
 | --- | --- |
-| Published lists | Installed package names against [Echap's stalkerware indicators](https://github.com/AssoEchap/stalkerware-indicators) (stalkerware and "watchware"); with `--deep`, app-file SHA-256 against Echap's samples |
+| Published lists | Installed package names against [Echap's stalkerware indicators](https://github.com/AssoEchap/stalkerware-indicators) (stalkerware and "watchware"); with `--deep`, app-file SHA-256 against Echap's samples and each app file's signing certificate against Echap's 486 certificate fingerprints (this finds a listed maker's app under a new name) |
 | Powerful access | Accessibility services, notification access, device admin, device/profile owner, default SMS / phone / assistant app, keyboard, usage access, "install unknown apps", and combinations of these with SMS, call log, camera, microphone, background location, overlay and file access |
 | Where apps came from | Sideloaded apps (not Google Play or the phone maker's store), apps installed from a computer, apps with no icon, recently installed apps, battery-exempt apps |
 | Banking-fraud / NFC-relay signs | Apps from outside a store with Accessibility + overlay + SMS; apps with an NFC card-emulation service or NFC access |
@@ -40,7 +40,7 @@ You need a computer (Windows, macOS or Linux), a USB cable that carries data, an
 3. **This tool**, with one command. On Windows, open **Command Prompt** (Start, type `cmd`); on macOS or Linux, open Terminal. The line for the newest version is always on the [latest release](https://github.com/safetycatch/safetycatch-stalkerware-check/releases/latest).
 
    ```sh
-   npm install -g https://github.com/safetycatch/safetycatch-stalkerware-check/releases/download/v0.4.0/safetycatch-stalkerware-check-0.4.0.tgz
+   npm install -g https://github.com/safetycatch/safetycatch-stalkerware-check/releases/download/v0.5.0/safetycatch-stalkerware-check-0.5.0.tgz
    safetycatch-phone doctor
    ```
 
@@ -70,7 +70,7 @@ You need a computer (Windows, macOS or Linux), a USB cable that carries data, an
 | `safetycatch-phone checklist [--html FILE] [--json]` | Prints the accounts, linked devices and trackers checklist (see below); needs no phone, adb or network |
 | `safetycatch-phone update-iocs [--data-dir DIR] [--output FILE]` | Downloads the newest Echap indicators (the only network command) |
 
-`--deep` also computes the SHA-256 of each installed (third-party) app file *on the phone* (`sha256sum`, read-only) and compares it with Echap's known samples. It takes longer and copies nothing off the phone.
+`--deep` also computes the SHA-256 of each installed (third-party) app file *on the phone* (`sha256sum`, read-only) and compares it with Echap's known samples. It then reads who signed each of those app files: the file's size and a few small pieces of it (usually two reads of a few kilobytes: the end of the file and the signature block) come to the computer as text, and the signing certificate's fingerprint is compared with Echap's list. Only pieces of the app's program file are read, never an app's data, and nothing is saved except the fingerprints. It takes longer.
 
 Exit codes: `0` finished (findings or not), `1` could not finish, `2` wrong command or option.
 
@@ -110,9 +110,10 @@ It starts by asking you to take a screenshot first and to think about safety, be
 
 - It only knows the stalkerware on Echap's public list and the warning signs in [docs/rules.md](docs/rules.md). New, custom or well-hidden tools can be missed. **A clean result is not proof** that a phone is free of monitoring.
 - Without root, adb cannot see inside other apps, their files or their network traffic. User-installed CA certificates usually cannot be listed (the report then gives manual steps).
-- It checks the phone's main user; other users and work profiles are only partly covered.
+- It checks the phone's main user. If the phone has another user or profile (a work profile, a Private Space, a second user, "dual apps"), the report says so, matches listed package names there, and reports apps from outside a store that exist only there. What apps in another profile are allowed to do (read the screen, notifications and so on) is not read yet.
 - Apps are shown by package name (for example `com.example.app`), which can differ from the name on screen. App labels need APK parsing (see [ROADMAP.md](ROADMAP.md)).
-- Signing-certificate checks against Echap's certificate list are not done yet (they need the APK files; see the roadmap).
+- The signing-certificate check (`--deep`) needs Android 8 or later (the phone's `xxd` must know `-p` and `-s`). It was built from the Android and ZIP format documents and tested with synthetic app files and a simulated phone; it has not yet been run against a real phone. Where a phone answers differently, the report says "could not check" for that app, never "no match". Certificates in a rotation history (a past key that is in neither the v2 nor the v3 signature) are not read.
+- "Restricted settings" (Android 13 and later) is judged from how the phone says the app arrived, not from the setting itself, which adb cannot read reliably.
 - Turning on USB debugging is itself visible on the phone, and a sophisticated monitoring app could notice it.
 - Someone can also monitor a person through shared accounts (Google, iCloud), cloud backups, a second device or a tracker. This tool cannot check those itself; the checklist shows how to look at them by hand.
 - iOS is not supported (see [ROADMAP.md](ROADMAP.md) for what is and is not possible).

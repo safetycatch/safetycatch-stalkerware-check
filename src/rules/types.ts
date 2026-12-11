@@ -20,6 +20,8 @@ export type Cond<F extends string> = F | { all: readonly Cond<F>[] } | { any: re
 export type AppEvidence =
   | 'indicator'
   | 'sample'
+  | 'certificate'
+  | 'otherProfiles'
   | 'installer'
   | 'installTime'
   | 'accessibilityServices'
@@ -32,7 +34,7 @@ export type AppEvidence =
   | 'capabilities'
   | 'apkHash';
 
-export type DeviceEvidence = 'playProtect' | 'userCaFiles' | 'proxy' | 'privateDns' | 'vpn' | 'patch' | 'android' | 'root' | 'boot' | 'aapm';
+export type DeviceEvidence = 'playProtect' | 'userCaFiles' | 'proxy' | 'privateDns' | 'vpn' | 'patch' | 'android' | 'root' | 'boot' | 'aapm' | 'profiles';
 
 interface RuleBase {
   /** Stable id, e.g. "app.accessibility-nonstore". Messages live under rule.<id>.* */

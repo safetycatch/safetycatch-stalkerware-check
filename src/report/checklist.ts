@@ -23,6 +23,7 @@ const ITEMS: ReadonlyArray<readonly [string, LinkId | null]> = [
   ['messaging', 'whatsappLinked'],
   ['google', 'googleDevices'],
   ['location', 'mapsSharing'],
+  ['findhub', 'findHubSharing'],
   ['trackers', 'unknownTrackers'],
   ['iphone', 'appleSafetyCheck'],
   ['passwords', 'nnedvPlan'],

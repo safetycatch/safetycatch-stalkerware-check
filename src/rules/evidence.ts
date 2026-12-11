@@ -50,6 +50,13 @@ export function appEvidence(app: AppModel, kinds: readonly AppEvidence[]): strin
       case 'sample':
         if (app.sampleMatch) out.push(t('evidence.sample', { name: app.sampleMatch.app }));
         break;
+      case 'certificate':
+        for (const m of app.certMatches) out.push(t('evidence.certificateMatch', { name: m.name, type: t(`indicatorType.${m.type}`) }));
+        if (app.certSha1 !== undefined && app.certMatches.length > 0) out.push(t('evidence.certificate', { hashes: list(app.certSha1) }));
+        break;
+      case 'otherProfiles':
+        if (app.otherUsers.length > 0) out.push(t('evidence.otherProfiles', { ids: app.otherUsers.join(', ') }));
+        break;
       case 'apkHash':
         if (app.apkSha256 !== undefined) out.push(t('evidence.apkHash', { hash: app.apkSha256 }));
         break;
@@ -142,6 +149,9 @@ export function deviceEvidence(model: DeviceModel, kinds: readonly DeviceEvidenc
       }
       case 'aapm':
         if (d.intrusionLoggingService) out.push(t('evidence.intrusionLogging'));
+        break;
+      case 'profiles':
+        for (const u of d.otherUsers) out.push(t('evidence.profile', { id: u.id, apps: u.apps, onlyThere: u.onlyThere, nonStore: u.onlyThereNonStore }));
         break;
     }
   }

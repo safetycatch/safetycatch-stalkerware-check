@@ -2,8 +2,11 @@
 
 ## Next milestones
 
-### 0.2: APK certificate checks (`--deep`)
-Echap lists signing-certificate SHA-1 fingerprints for most stalkerware families (486 in the pinned copy). Matching them catches renamed packages. Plan: stream `base.apk` with `adb exec-out cat <validated /data/app path>` into memory (size-capped, no temp files), parse the ZIP end-of-central-directory, the APK Signing Block (v2/v3) and, for v1-only APKs, the PKCS#7 in `META-INF/`, take the first signer certificate's DER bytes and compare its SHA-1 with the indicator list. Needs a careful, fuzz-tested pure-TypeScript parser (hostile input) and synthetic signed test APKs generated at test time. Same parser can read app labels from `resources.arsc` so reports show the name people see on screen.
+### APK certificate checks (`--deep`): done in 0.5.0, to be confirmed on real phones
+Echap's 486 signing-certificate fingerprints are matched since 0.5.0, from a few small reads per app file instead of the whole file (see docs/collection.md). Still open: a run against real phones of several makers and Android versions (the reads were built from documentation and tested against synthetic files); certificates that appear only in a v3 rotation history; app labels from `resources.arsc`, so reports show the name people see on screen (this needs much more of the file).
+
+### Other users and profiles
+Since 0.5.0 the report says when a phone has another user or profile and what is installed only there. Next: read the Accessibility and notification-access settings of each profile (`settings --user N get ...`) so the access rules cover them, after checking on real Android 15 and 16 phones what adb may read from a locked Private Space. A read that is refused must show as "could not check".
 
 ### 0.3: Android 16 intrusion-log analysis
 Android 16 Advanced Protection can keep encrypted, user-owned intrusion logs (unlock attempts, ADB activity, app installs, DNS/connection events by package). Plan: accept an exported log (as produced by androidqf / Google's export), parse it read-only, and add rules such as "ADB session or app install while the phone was away", "DNS to indicator domains" (would need Echap's network indicators, kept out of the repo today and loaded only at runtime). Pixel-only and must be enabled before an incident, so the report should keep recommending it after a safety plan.
@@ -41,7 +44,8 @@ A computer can only see what Apple exposes: an (encrypted) backup, sysdiagnose, 
 | TinyCheck (Kaspersky), Hypatia | Repository gone / archived. | Gap this project fills. |
 
 ## Known gaps
-- No certificate or label extraction yet (see 0.2).
+- No app labels yet; the certificate check has not been run on a real phone yet (see above).
+- What apps in another user or profile may do is not read (see above).
 - User-installed CA certificates are usually unreadable without root; the report then gives manual steps.
 - The launcher-icon fallback for old phones (no `cmd`) estimates from the package dump.
 - Install-source rules treat F-Droid and other alternative stores as "outside an app store" (as the brief requires); the report names the store so people can judge.

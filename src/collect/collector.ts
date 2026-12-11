@@ -6,7 +6,8 @@ import { cleanSettingsOutput, encodeSettingValue } from '../parsers/settings.ts'
 import { parsePmList } from '../parsers/pm-list.ts';
 import { newManifest, writeManifest, writeStepFiles, sha256OfText, type Snapshot, type SnapshotManifest, type StepOutput, type StepRecord } from '../snapshot/snapshot.ts';
 import { isThirdPartyApkPath } from '../util/validate.ts';
-import { APK_HASH_STEP, COLLECT_STEPS, SETTINGS_STEP, STEP_IDS } from './steps.ts';
+import { apkCertLine, bytesFromHexDump, readApkCertificates, type ApkReader } from './apk-certs.ts';
+import { APK_CERT_STEP, APK_HASH_STEP, COLLECT_STEPS, SETTINGS_STEP, STEP_IDS } from './steps.ts';
 
 export interface CollectOptions {
   client: AdbClient;
@@ -141,6 +142,37 @@ export async function collectSnapshot(options: CollectOptions): Promise<Snapshot
         timedOut: false,
         truncated: false,
         durationMs: Date.now() - hashStarted,
+      });
+
+      // Who signed each app file: a few small reads per file (see apk-certs.ts).
+      progress(APK_CERT_STEP.labelKey);
+      const certStarted = Date.now();
+      const quick = { timeoutMs: 60_000, maxBufferBytes: 64 * 1024 };
+      const reader: ApkReader = {
+        size: async (path) => {
+          const result = await adbShell(client, serial, ['stat', '-c', '%s', path], quick);
+          if (deviceLost(result)) throw new DeviceLostError(result.stderr.trim().slice(0, 200) || 'device disconnected');
+          const text = result.stdout.trim();
+          return result.exitCode === 0 && /^[0-9]{1,12}$/.test(text) ? Number(text) : undefined;
+        },
+        read: async (path, offset, length) => {
+          const result = await adbShell(client, serial, ['xxd', '-p', '-s', String(offset), '-l', String(length), path], { timeoutMs: 120_000, maxBufferBytes: length * 3 + 64 * 1024 });
+          if (deviceLost(result)) throw new DeviceLostError(result.stderr.trim().slice(0, 200) || 'device disconnected');
+          return result.exitCode === 0 && !result.truncated ? bytesFromHexDump(result.stdout, length) : undefined;
+        },
+      };
+      const certLines: string[] = [];
+      let certFailed = 0;
+      for (const path of paths) {
+        const result = await readApkCertificates(path, reader);
+        if (!result.ok) certFailed++;
+        certLines.push(apkCertLine(path, result));
+      }
+      store(APK_CERT_STEP.id, APK_CERT_STEP.file, ['adb', 'shell', 'stat -c %s / xxd -p -s <offset> -l <length>', '<installed app files>'], certLines.length > 0 ? `${certLines.join('\n')}\n` : '', '', {
+        exitCode: certFailed === 0 ? 0 : 1,
+        timedOut: false,
+        truncated: false,
+        durationMs: Date.now() - certStarted,
       });
     }
   } catch (error) {

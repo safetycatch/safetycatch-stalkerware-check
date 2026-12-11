@@ -16,7 +16,7 @@ describe('accounts and trackers checklist', () => {
     const list = accountChecklist();
     assert.deepEqual(
       list.items.map((i) => i.id),
-      ['messaging', 'google', 'location', 'trackers', 'iphone', 'passwords'],
+      ['messaging', 'google', 'location', 'findhub', 'trackers', 'iphone', 'passwords'],
     );
     for (const item of list.items) {
       assert.ok(item.title.length > 10 && item.steps.length > 60, item.id);
@@ -27,6 +27,10 @@ describe('accounts and trackers checklist', () => {
     assert.match(list.caution, /screenshot/);
     assert.match(list.caution, /noticed/);
     assert.match(list.items.find((i) => i.id === 'iphone')?.steps ?? '', /Emergency Reset.*notice/);
+    // 0.5: tags and devices shared through Find Hub (who else can see where a tag is)
+    const findHub = list.items.find((i) => i.id === 'findhub');
+    assert.match(findHub?.steps ?? '', /Settings.*Stop sharing/);
+    assert.equal(findHub?.link?.url, LINKS.findHubSharing);
   });
 
   it('is part of every report: terminal, HTML and JSON', () => {
@@ -40,7 +44,7 @@ describe('accounts and trackers checklist', () => {
     assert.ok(html.includes(`href="${LINKS.appleSafetyCheck}"`));
     assert.doesNotMatch(html, /<script/i);
     const json = JSON.parse(renderJson(report)) as { checklist: { items: unknown[] } };
-    assert.equal(json.checklist.items.length, 6);
+    assert.equal(json.checklist.items.length, 7);
   });
 
   it('the checklist command needs no phone and can save HTML or print JSON', async () => {
@@ -50,7 +54,7 @@ describe('accounts and trackers checklist', () => {
     assert.match(io.out.join(''), /Scan now/);
     const j = testIO();
     assert.equal(await main(['checklist', '--json'], j), 0);
-    assert.equal((JSON.parse(j.out.join('')) as { items: unknown[] }).items.length, 6);
+    assert.equal((JSON.parse(j.out.join('')) as { items: unknown[] }).items.length, 7);
     const { dir, cleanup } = tempDir();
     try {
       const file = path.join(dir, 'checklist.html');

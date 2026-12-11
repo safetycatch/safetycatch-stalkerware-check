@@ -22,6 +22,36 @@ const APP_CASES: Record<string, { yes: AF; no: AF[] }> = {
   'ioc.stalkerware-package-system': { yes: { ...BUILT_IN, indicatorStalkerware: true }, no: [{ ...SIDELOADED, indicatorStalkerware: true }] },
   'ioc.watchware-package': { yes: { ...FROM_STORE, indicatorWatchware: true, indicatorStalkerware: false }, no: [{ ...FROM_STORE, indicatorWatchware: true, indicatorStalkerware: true }] },
   'ioc.stalkerware-apk-hash': { yes: { ...SIDELOADED, indicatorSample: true }, no: [{ ...SIDELOADED, indicatorSample: false }] },
+  'ioc.stalkerware-cert': { yes: { ...SIDELOADED, indicatorCert: true }, no: [{ ...SIDELOADED, indicatorCert: false }, { ...SIDELOADED, indicatorCertWatchware: true, indicatorCert: false }] },
+  'ioc.watchware-cert': {
+    yes: { ...FROM_STORE, indicatorCertWatchware: true, indicatorCert: false, indicatorWatchware: false, indicatorStalkerware: false },
+    no: [
+      // Already reported by name, or by the stronger certificate rule: say it once.
+      { ...FROM_STORE, indicatorCertWatchware: true, indicatorCert: false, indicatorWatchware: true, indicatorStalkerware: false },
+      { ...FROM_STORE, indicatorCertWatchware: true, indicatorCert: true, indicatorWatchware: false, indicatorStalkerware: false },
+      { ...FROM_STORE, indicatorCertWatchware: false, indicatorCert: false, indicatorWatchware: false, indicatorStalkerware: false },
+    ],
+  },
+  'app.restricted-setting-unlocked': {
+    yes: { ...SIDELOADED, installedFromFile: true, accessibility: false, notificationListener: true },
+    no: [
+      { ...SIDELOADED, installedFromFile: false, accessibility: true, notificationListener: true },
+      { ...SIDELOADED, installedFromFile: true, accessibility: false, notificationListener: false },
+      { ...FROM_STORE, installedFromFile: true, accessibility: true },
+    ],
+  },
+  'app.adb-strong-access': {
+    yes: { ...SIDELOADED, installedByAdb: true, accessibility: false, notificationListener: false, deviceAdmin: true },
+    no: [
+      // Installed from a computer but without strong access: the medium "installed from a computer" note is enough.
+      { ...SIDELOADED, installedByAdb: true, accessibility: false, notificationListener: false, deviceAdmin: false },
+      { ...SIDELOADED, installedByAdb: false, accessibility: true },
+    ],
+  },
+  'app.other-profile-nonstore': {
+    yes: { system: false, nonStore: true, notInstalledForMainUser: true, onlyInOtherProfile: true },
+    no: [{ ...SIDELOADED, onlyInOtherProfile: false }, { system: false, nonStore: false, notInstalledForMainUser: true, onlyInOtherProfile: true }],
+  },
   'app.monitoring-combo': {
     yes: { ...SIDELOADED, ...MANY },
     no: [
@@ -63,6 +93,7 @@ const APP_CASES: Record<string, { yes: AF; no: AF[] }> = {
 };
 
 const DEVICE_CASES: Record<string, { yes: DF; no: DF[] }> = {
+  'device.extra-profile-present': { yes: { extraProfiles: true }, no: [{ extraProfiles: false }] },
   'device.play-protect-off': { yes: { playProtectOff: true }, no: [{ playProtectOff: false }] },
   'device.adb-install-verification-off': { yes: { adbInstallVerifyOff: true }, no: [{ adbInstallVerifyOff: false }] },
   'device.unknown-sources-legacy': { yes: { unknownSourcesLegacy: true }, no: [{ unknownSourcesLegacy: false }] },

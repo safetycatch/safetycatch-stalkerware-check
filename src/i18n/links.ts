@@ -25,6 +25,7 @@ export const LINKS = {
   googleDevices: 'https://support.google.com/accounts/answer/3067630',
   mapsSharing: 'https://support.google.com/maps/answer/7326816',
   unknownTrackers: 'https://support.google.com/android/answer/13658562',
+  findHubSharing: 'https://support.google.com/android/answer/14800516',
   appleSafetyCheck: 'https://support.apple.com/guide/personal-safety/use-safety-check-ips2aad835e1/web',
   echap: 'https://github.com/AssoEchap/stalkerware-indicators',
   ccBy4: 'https://creativecommons.org/licenses/by/4.0/',

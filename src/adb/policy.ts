@@ -7,6 +7,8 @@ import { isThirdPartyApkPath } from '../util/validate.ts';
 // Allowed commands only READ state. Nothing here can install, uninstall,
 // change a setting, start an app, or copy personal data (messages, photos,
 // contacts, call logs, notifications, browser history, backups, logcat).
+// With --deep, small pieces of installed app files (the programs themselves,
+// under /data/app; never an app's own data) are read to find who signed them.
 
 /** Settings we read, by namespace. `settings get` only, never `put`. */
 export const SETTINGS_KEYS = {
@@ -82,6 +84,11 @@ export const LAUNCHER_QUERY = [
 /** Max number of APK paths hashed per `sha256sum` call in --deep mode. */
 export const SHA256_BATCH = 20;
 
+/** --deep: the largest piece of an installed app file read in one `xxd` call. */
+export const MAX_APK_READ = 4 * 1024 * 1024;
+
+const DIGITS_RE = /^(?:0|[1-9][0-9]{0,9})$/;
+
 // Every token must be made only of these characters: no spaces, quotes,
 // semicolons, pipes, redirects, `$`, backticks or globbing characters.
 const TOKEN_RE = /^[A-Za-z0-9_.:+%/=~,-]{1,512}$/;
@@ -148,6 +155,20 @@ export function checkReadOnlyCommand(args: readonly string[]): string | undefine
     case 'sha256sum':
       if (rest.length === 0 || rest.length > SHA256_BATCH) return 'sha256sum needs 1 to 20 paths';
       return rest.every((p) => isThirdPartyApkPath(p)) ? undefined : 'sha256sum only on installed app files under /data/app';
+    case 'stat':
+      // Size of one installed app file, in bytes.
+      return rest.length === 3 && rest[0] === '-c' && rest[1] === '%s' && isThirdPartyApkPath(rest[2] ?? '')
+        ? undefined
+        : 'stat is only allowed as "stat -c %s <installed app file under /data/app>"';
+    case 'xxd': {
+      // A bounded piece of one installed app file, as hexadecimal text.
+      if (rest.length !== 6 || rest[0] !== '-p' || rest[1] !== '-s' || rest[3] !== '-l') return 'xxd is only allowed as "xxd -p -s <offset> -l <length> <file>"';
+      const offset = rest[2] ?? '';
+      const length = rest[4] ?? '';
+      if (!DIGITS_RE.test(offset) || !DIGITS_RE.test(length)) return 'xxd offset and length must be plain numbers';
+      if (Number(length) < 1 || Number(length) > MAX_APK_READ) return 'xxd length out of range';
+      return isThirdPartyApkPath(rest[5] ?? '') ? undefined : 'xxd only on installed app files under /data/app';
+    }
     default:
       return `command "${cmd}" is not on the read-only allowlist`;
   }

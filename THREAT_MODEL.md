@@ -42,7 +42,9 @@ Could try to inject shell commands through crafted output (for example a package
 
 What we do:
 - Every device-side command passes a strict read-only allowlist (src/adb/policy.ts): fixed commands, allowlisted settings keys and app-ops, and a character allowlist per argument (no spaces, quotes, `;`, `|`, `$`, backticks, redirects). Commands that fail the check are refused before adb starts.
-- The only data-derived arguments are APK paths for `--deep` hashing; they must be validated paths under `/data/app/` ending in `.apk`, with no `..`.
+- The only data-derived arguments are APK paths for `--deep` (hashing, and reading who signed the file) and the offsets and lengths of those reads; paths must be validated paths under `/data/app/` ending in `.apk`, with no `..`, and offsets and lengths must be plain decimal numbers, with at most 4 MB per read.
+- The pieces of app files read with `--deep` are untrusted bytes: a compromised phone can answer anything. The parser (`src/apk/signing.ts`) checks every length against what it holds, bounds every loop, and turns any problem into "could not check". It does not verify signatures (Android did when it installed the app); a compromised phone could show a harmless certificate for a harmful app, as it could lie about anything else.
+- A certificate whose private key is public (the Android source tree's test keys) is never matched, so a hobby app signed with one cannot be reported as a listed maker's app.
 - The computer side uses `execFile` with an argument array (no shell), timeouts and output caps.
 
 ### A4. Hostile content in phone output, snapshots or indicator files

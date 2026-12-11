@@ -1,5 +1,5 @@
 import { capText, toLines } from '../util/text.ts';
-import { isPackageName, isSha256Hex, isThirdPartyApkPath, parseComponent } from '../util/validate.ts';
+import { isPackageName, isSha256Hex, isThirdPartyApkPath, parseComponent, isSha1Hex } from '../util/validate.ts';
 
 // Small parsers for short command outputs. Each returns a `status` so the
 // rules can tell "nothing found" apart from "could not check".
@@ -260,6 +260,40 @@ export function parseSha256sum(output: string): ApkHashResult {
     const m = /^([0-9a-fA-F]{64})\s+\*?(\/\S{1,450})$/.exec(line);
     if (m && m[1] !== undefined && m[2] !== undefined && isSha256Hex(m[1]) && isThirdPartyApkPath(m[2])) {
       result.hashes.set(m[2], m[1].toLowerCase());
+    } else {
+      result.errors++;
+    }
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
+// --deep: signing certificates of app files (written by the collector, see collect/apk-certs.ts)
+
+export interface ApkCertFileResult {
+  /** APK path → upper-case SHA-1 fingerprints of the certificates that signed it. */
+  certificates: Map<string, string[]>;
+  /** APK paths whose signature could not be read. */
+  failed: Set<string>;
+  /** Lines that were not understood. */
+  errors: number;
+}
+
+export function parseApkCerts(output: string): ApkCertFileResult {
+  const result: ApkCertFileResult = { certificates: new Map(), failed: new Set(), errors: 0 };
+  for (const raw of toLines(capText(output, 16 * 1024 * 1024).text)) {
+    const line = raw.trim();
+    if (line.length === 0) continue;
+    const parts = line.split('\t');
+    const path = parts[0] ?? '';
+    if (!isThirdPartyApkPath(path)) {
+      result.errors++;
+    } else if (parts[1] === 'ok' && parts.length === 4) {
+      const list = (parts[3] ?? '').split(',');
+      if (list.length > 0 && list.length <= 16 && list.every(isSha1Hex)) result.certificates.set(path, list.map((h) => h.toUpperCase()));
+      else result.errors++;
+    } else if (parts[1] === 'failed') {
+      result.failed.add(path);
     } else {
       result.errors++;
     }

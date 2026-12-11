@@ -17,12 +17,15 @@ Rule definitions and their texts are licensed Apache-2.0 and CC BY 4.0.
 | `ioc.stalkerware-package-system` | high | indicator | Built-in app with a name on the stalkerware list | package is on Echap's stalkerware list and is a built-in app (possible name clash, or hidden by root) | packages |
 | `ioc.watchware-package` | high | indicator | Monitoring app on a published list | package is on Echap's watchware list | packages |
 | `ioc.stalkerware-apk-hash` | critical | indicator | App file matches a known stalkerware sample | `--deep`: app file SHA-256 equals an Echap sample | apkHashes |
+| `ioc.stalkerware-cert` | critical | indicator | App signed by a known stalkerware maker | `--deep`: a certificate that signed the app file is on Echap's stalkerware list (any package name) | apkCerts |
+| `ioc.watchware-cert` | high | indicator | App signed by the maker of a listed monitoring app | `--deep`: the certificate is listed for a watchware app, and neither the package name nor the stalkerware certificate rule already matched | apkCerts, packages |
 | `app.monitoring-combo` | high | heuristic | App from outside an app store with many powers to watch the phone | outside a store, has Accessibility or notification access or device admin, and at least 4 of: Accessibility, notification access, device admin, overlay, SMS, call log, background location, camera, microphone, asks to install apps, usage access, all-files access | packages, dumpsysPackage, settings |
 | `app.monitoring-combo-store` | medium | heuristic | App with many powers to watch the phone | same combination, app from a store | packages, dumpsysPackage, settings |
 | `app.accessibility-nonstore` | medium | heuristic | App from outside an app store can read the screen | outside a store and has an enabled Accessibility service | packages, settings |
 | `app.accessibility-store` | low | heuristic | App can read the screen (Accessibility access) | store app with an enabled Accessibility service | packages, settings |
 | `app.notification-listener-nonstore` | medium | heuristic | App from outside an app store can read your notifications | outside a store, has notification access | packages, settings |
 | `app.notification-listener-store` | low | heuristic | App can read your notifications | store app with notification access | packages, settings |
+| `app.restricted-setting-unlocked` | high | heuristic | Someone unlocked a blocked setting for an app installed from a file | Android 13+, installed from a local or downloaded file (`packageSource` 3 or 4), and has Accessibility or notification access | packages, dumpsysPackage, settings, getprop |
 | `app.device-admin-nonstore` | medium | heuristic | App from outside an app store is a device admin | outside a store, active device admin | packages, devicePolicy |
 | `app.device-manager` | medium | heuristic | This phone is managed by an app | store app is device owner or profile owner | packages, devicePolicy |
 | `app.device-manager-nonstore` | high | heuristic | App from outside an app store controls this phone | app from outside a store is device owner or profile owner | packages, devicePolicy |
@@ -35,6 +38,8 @@ Rule definitions and their texts are licensed Apache-2.0 and CC BY 4.0.
 | `app.can-install-apps-store` | low | heuristic | App can install other apps | store app with "install unknown apps" allowed | packages, appops |
 | `app.sideloaded` | low | heuristic | App installed from outside an app store | outside a store | packages |
 | `app.installed-by-adb` | medium | heuristic | App installed from a computer | installer is `com.android.shell` (adb install) | packages |
+| `app.adb-strong-access` | high | heuristic | App installed from a computer has strong access to the phone | installer is `com.android.shell` and the app has Accessibility, notification access or device admin | packages, settings |
+| `app.other-profile-nonstore` | medium | heuristic | App from outside an app store in another profile on this phone | not installed for user 0, installed for another user or profile, outside a store | packages, dumpsysPackage |
 | `app.hidden-icon-nonstore` | medium | heuristic | App from outside an app store has no icon | outside a store, enabled, no launcher activity | packages, launcher |
 | `app.secret-code-nonstore` | high | heuristic | Hidden app that opens when a secret code is dialled | outside a store, no launcher activity, a receiver for `android_secret_code` (dialling `*#*#<code>#*#*`) | packages, launcher, dumpsysPackage |
 | `app.recent-nonstore` | low | heuristic | Recently installed from outside an app store | outside a store, first installed within `--recent-days` (default 30) by the phone's clock | packages, dumpsysPackage |
@@ -57,6 +62,7 @@ Rule definitions and their texts are licensed Apache-2.0 and CC BY 4.0.
 | `device.patch-very-old` | medium | heuristic | Security updates are more than a year old | patch older than 365 days | getprop |
 | `device.android-unsupported` | medium | heuristic | Old Android version | Android 12L or older (SDK < 33) | getprop |
 | `device.root-signs` | high | heuristic | Signs the phone is rooted | `su` found, a root-manager app installed, or a debuggable "user" build | packages |
+| `device.extra-profile-present` | low | heuristic | This phone has more than one user or profile | `dumpsys package` lists a user other than 0 for any app (work profile, Private Space, second user, clone) | dumpsysPackage |
 | `device.bootloader-unlocked` | medium | heuristic | The phone's system software can be replaced | `ro.boot.flash.locked=0`, verified boot "orange" or vbmeta "unlocked" | getprop |
 | `device.advanced-protection-off` | low | heuristic | Advanced Protection is available but off | Android 16+ (or service present) and `advanced_protection_mode` not 1 | getprop, settings |
 | `device.play-protect-on` | safe | heuristic | Google Play Protect is on | Play Protect settings on | settings |
@@ -81,6 +87,9 @@ Facts are computed in [`src/model/build.ts`](../src/model/build.ts). The main on
 | `recentlyInstalled` | `firstInstallTime` compared with the phone's clock |
 | `batteryExempt` | `dumpsys deviceidle whitelist` (user entries) |
 | `indicatorStalkerware`, `indicatorWatchware`, `indicatorSample` | Echap indicator set |
+| `indicatorCert`, `indicatorCertWatchware` | `--deep`: SHA-1 of the certificates in the app file's v2/v3 signing block, or in its JAR signature, against Echap's certificate list. `undefined` (could not check) when the app file's signature could not be read. The four public Android test keys never match. |
+| `onlyInOtherProfile` | `User N:` lines of each package in `dumpsys package` |
+| `installedFromFile` | `packageSource` in `dumpsys package` on Android 13+ (3 = local file, 4 = downloaded file) |
 
 ## Writing a new rule
 

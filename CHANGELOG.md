@@ -4,6 +4,33 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-11
+
+From an audit against 2025-2026 reports. The theme is reach: what the checks did not get to see.
+
+### Added
+
+- **Signing-certificate matching (`--deep`).** The 486 certificate fingerprints in Echap's list were shipped but never used. Sellers rename a stalkerware app and its package and keep the certificate, so the certificate finds what the name list misses. New rules `ioc.stalkerware-cert` (critical) and `ioc.watchware-cert` (high, only when nothing stronger already says so).
+  - The app file is not copied. The phone is asked for its size (`stat -c %s`) and for a few small pieces as hexadecimal text (`xxd -p -s <offset> -l <length>`): the end of the file and the APK signing block before the list of files (v2, v3, v3.1), which is two reads of a few kilobytes for a typical app; for apps with only the old JAR signature, the list of files and the one signature file as well. Both commands are on the read-only allowlist for validated `/data/app/...apk` paths only, with plain-number offsets and at most 4 MB per read.
+  - The snapshot gets `deep_apk_certs.txt`: one line per app file with the scheme and SHA-1 fingerprints, or `failed` and why.
+  - An app file whose signature could not be read is reported as "partly checked", and a phone on which nothing could be read as "could not check". Neither is ever shown as "no match".
+  - The four test keys published in the Android source tree are never matched (anyone can sign with them).
+- **Other users and profiles.** The package dump is now read for every user, not only the main one. `device.extra-profile-present` (low, neutral wording: "it may be yours") says when the phone has a work profile, Private Space, second user or clone, with how many apps exist only there. `app.other-profile-nonstore` (medium) reports an app from outside a store that is installed only in another profile. Listed package names were already matched in every profile.
+- **`app.restricted-setting-unlocked`** (high). Android 13 and later refuse Accessibility and notification access to an app installed from a file until someone chooses "Allow restricted settings" for it. An app that arrived as a file (`packageSource` 3 or 4 in the package dump) and has that access means someone took that step on the unlocked phone.
+- **`app.adb-strong-access`** (high): installed from a computer over a cable and holding Accessibility, notification access or device admin. Installed from a computer alone stays medium.
+- **Checklist: tags and devices shared through Find Hub** (who else can see where a tag is, and where to end it), with the Android Help page in `docs/links.md` (read 2026-12-11).
+
+### Limits of this release
+
+- No Android phone was available while this was written. The certificate reads follow the Android signing documents, the ZIP format and the source of the phone's `xxd` (options `-p` and `-s` exist from Android 8), and are tested with synthetic app files, a simulated phone and 6,000 damaged files; a real-phone run is still to do. A phone that answers differently gives "could not check".
+- What apps in another profile may do (read the screen, notifications) is not read yet; the report says so in the finding.
+- "Restricted settings" is judged from how the app arrived. An app installed by another app in the way stores do is not covered by Android's block, so the rule stays quiet for it (the existing medium rule still fires).
+- Certificates that appear only in a v3 rotation history are not read.
+
+### Tests
+
+35 new (228 in all): signing-block and JAR-signature parsing, a rotated key, a ZIP comment, an oversized block, old `xxd`, policy refusals (other files, `..`, hex or negative numbers, oversize reads), collection from a simulated phone, the new rules, and the package dump with a second profile.
+
 ## [0.4.0] - 2026-12-10
 
 ### Added

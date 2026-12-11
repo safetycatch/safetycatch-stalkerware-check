@@ -85,6 +85,7 @@ export const en = {
   'link.googleDevices': 'Google Account Help: see devices with account access',
   'link.mapsSharing': 'Google Maps Help: share your location, and stop sharing',
   'link.unknownTrackers': 'Android Help: unknown tracker alerts and manual scan',
+  'link.findHubSharing': 'Android Help: share and manage devices with Find Hub',
   'link.appleSafetyCheck': 'Apple Personal Safety: Safety Check on iPhone',
 
   // Summary
@@ -124,6 +125,7 @@ export const en = {
   'source.services': 'system services',
   'source.su': 'root check',
   'source.apkHashes': 'app file fingerprints (--deep)',
+  'source.apkCerts': 'who signed each app file (--deep)',
 
   // After the check
   'after.debugging':
@@ -146,7 +148,7 @@ export const en = {
   'about.clock': 'Ages and dates use the phone’s clock ({time}).',
   'about.clockFallback': 'The phone’s clock was not available, so ages use the {source} time.',
   'about.deep': 'Deep check (--deep): {state}.',
-  'about.deep.on': 'app file fingerprints were compared with known stalkerware samples',
+  'about.deep.on': 'app files were compared with known stalkerware samples, and the certificates that signed them with those of known stalkerware makers',
   'about.deep.off': 'not used',
 
   // Limitations
@@ -172,6 +174,9 @@ export const en = {
   'checklist.location.title': 'Who can see your location',
   'checklist.location.steps':
     'Go to myaccount.google.com, choose People & sharing, then Location Sharing, then Manage Location Sharing, and look at the list of people. Location can also be shared through Find Hub, Google Maps, Messages, Family Link and Personal Safety, so check those apps too.',
+  'checklist.findhub.title': 'Tags and devices shared through Find Hub',
+  'checklist.findhub.steps':
+    'In Google’s Find Hub app, the owner of a tracker tag or device can share it with up to 10 other people, who can then see where it is. Open Find Hub, select each device or tag in turn and tap Settings: the people it is shared with are shown there (next to a person, More and then Stop sharing ends it). A tag’s location can also be given out as a web link that works for up to 7 days: on the tag’s page, look at Share item location. If a tag you carry belongs to someone else’s account, they can see where it is; the tracker scan below finds such tags.',
   'checklist.trackers.title': 'A hidden tracker (such as a tag in a bag or car)',
   'checklist.trackers.steps':
     'On Android 6 and up: open Settings, tap Safety & emergency, then Unknown tracker alerts, then Scan now. The scan takes about 10 seconds; keep the phone near your things. The same screen lists past tracker alerts (they are deleted after 48 hours).',
@@ -197,6 +202,10 @@ export const en = {
   'evidence.indicatorAliases': 'Also sold as: {aliases}',
   'evidence.sample': 'App file matches an Echap sample of: {name}',
   'evidence.apkHash': 'App file SHA-256: {hash}',
+  'evidence.certificateMatch': 'Signed with a certificate that Echap lists for: {name} ({type})',
+  'evidence.certificate': 'Signing certificate SHA-1: {hashes}',
+  'evidence.otherProfiles': 'Installed in user or profile number: {ids}',
+  'evidence.profile': 'User or profile {id}: {apps} apps installed; {onlyThere} of them only there, {nonStore} of those from outside an app store',
   'evidence.installer': 'Installed from: {source}',
   'evidence.installerStartedBy': 'Install started by: {pkg}',
   'evidence.installTime': 'First installed: {time} (phone time, about {days} days before the check)',
@@ -271,6 +280,22 @@ export const en = {
   'rule.ioc.stalkerware-apk-hash.next':
     'Do not remove it yet. Removing it can alert the person who installed it and may not be safe. Keep this report as evidence and talk to an advocate about a safety plan.',
 
+  'rule.ioc.stalkerware-cert.title': 'App signed by a known stalkerware maker',
+  'rule.ioc.stalkerware-cert.what':
+    'The app’s installation file is signed with a certificate that is on Echap’s public stalkerware list. A signing certificate is the maker’s seal on an app.',
+  'rule.ioc.stalkerware-cert.why':
+    'Sellers of stalkerware often change an app’s name and icon so it is not recognised, but they keep signing it with the same certificate. This match holds even when the name is not on the list.',
+  'rule.ioc.stalkerware-cert.next':
+    'Do not remove it yet. Removing it can alert the person who installed it and may not be safe. Keep this report as evidence and talk to an advocate about a safety plan.',
+
+  'rule.ioc.watchware-cert.title': 'App signed by the maker of a listed monitoring app',
+  'rule.ioc.watchware-cert.what':
+    'The app’s installation file is signed with a certificate that Echap lists for "watchware": monitoring apps that do not try to hide, such as some child-tracking or family-locator apps. The app’s own name is not on the list.',
+  'rule.ioc.watchware-cert.why':
+    'The same company may make other, harmless apps and sign them with the same certificate, so this is a reason to look at the app, not proof of monitoring.',
+  'rule.ioc.watchware-cert.next':
+    'Check what this app is and what powers it has (see its other findings). If you did not install it or agree to it, treat it as a warning sign and think about your safety before removing it.',
+
   'rule.app.monitoring-combo.title': 'App from outside an app store with many powers to watch the phone',
   'rule.app.monitoring-combo.what':
     'This app was not installed from an app store and has a mix of strong powers, such as reading the screen or notifications, using the microphone or camera, reading texts or tracking location.',
@@ -309,6 +334,14 @@ export const en = {
   'rule.app.notification-listener-store.what': 'This app can read all notifications. It was installed from an app store.',
   'rule.app.notification-listener-store.why': 'Smartwatch apps and some launchers need this. It also lets an app see the start of your messages and codes.',
   'rule.app.notification-listener-store.next': 'Check that you know this app and want it to have this access.',
+
+  'rule.app.restricted-setting-unlocked.title': 'Someone unlocked a blocked setting for an app installed from a file',
+  'rule.app.restricted-setting-unlocked.what':
+    'This app was installed from a file (a download, or a file on the phone), and it can read the screen or the notifications.',
+  'rule.app.restricted-setting-unlocked.why':
+    'Since Android 13 the phone refuses this access to an app installed from a file. It only works after someone opens the app’s page in Settings and chooses "Allow restricted settings", which needs the unlocked phone and is done on purpose. Some people do this themselves for a tool they trust.',
+  'rule.app.restricted-setting-unlocked.next':
+    'If you did not do this yourself, treat it as a strong warning sign. Talk to an advocate before changing anything, and keep this report.',
 
   'rule.app.device-admin-nonstore.title': 'App from outside an app store is a device admin',
   'rule.app.device-admin-nonstore.what': 'This app is a "device admin" and was not installed from an app store.',
@@ -378,6 +411,22 @@ export const en = {
   'rule.app.installed-by-adb.what': 'This app was installed from a computer over a USB cable (with USB debugging).',
   'rule.app.installed-by-adb.why': 'This needs the phone to be unlocked and plugged into a computer. If you never did this, someone else may have had the phone.',
   'rule.app.installed-by-adb.next': 'If you did not install this app this way, treat it as a warning sign and keep this report.',
+
+  'rule.app.adb-strong-access.title': 'App installed from a computer has strong access to the phone',
+  'rule.app.adb-strong-access.what':
+    'This app was installed from a computer over a cable, and it can read the screen, read notifications or act as a device admin.',
+  'rule.app.adb-strong-access.why':
+    'Installing this way needs the unlocked phone in someone’s hands and skips the checks that app stores and the phone’s own installer make. Together with this much access, it is how monitoring apps are often put on a phone. Developers and some repair shops also install apps this way.',
+  'rule.app.adb-strong-access.next':
+    'If you did not install this app from a computer yourself, treat it as a strong warning sign. Talk to an advocate before changing anything, and keep this report.',
+
+  'rule.app.other-profile-nonstore.title': 'App from outside an app store in another profile on this phone',
+  'rule.app.other-profile-nonstore.what':
+    'This app is not installed for the phone’s main user. It is installed only in another user or profile on the phone, such as a work profile, a Private Space or a second user, and it did not come from an app store.',
+  'rule.app.other-profile-nonstore.why':
+    'An app in another profile does not show among your normal apps. This check reads what apps may do for the main user only, so what this app is allowed to do in its profile was not checked.',
+  'rule.app.other-profile-nonstore.next':
+    'If the profile is yours (for example a work profile or your own Private Space), open it and look at the app. If you did not know the phone had another profile, treat that as a warning sign and ask an advocate or expert for help.',
 
   'rule.app.hidden-icon-nonstore.title': 'App from outside an app store has no icon',
   'rule.app.hidden-icon-nonstore.what': 'This app was not installed from an app store and does not show an icon in the app list.',
@@ -503,6 +552,14 @@ export const en = {
   'rule.device.root-signs.why': 'Root lets monitoring apps hide deeply, read other apps’ data and survive normal removal.',
   'rule.device.root-signs.next': 'If you did not root this phone, talk to an expert. A factory reset may not be enough; an expert can advise.',
 
+  'rule.device.extra-profile-present.title': 'This phone has more than one user or profile',
+  'rule.device.extra-profile-present.what':
+    'Besides the main user, the phone has at least one other user or profile. It may be yours: a work profile, a Private Space (Android 15 and later), a "dual apps" or "secure folder" copy, or a second user.',
+  'rule.device.extra-profile-present.why':
+    'Apps in another profile are kept apart from your normal apps and can be hidden behind their own lock. Names on the stalkerware list are matched in every profile, but the checks of what an app may do (read the screen, notifications and so on) look at the main user only.',
+  'rule.device.extra-profile-present.next':
+    'If you know the profile, nothing needs doing. If you do not, look in Settings for "Users", "Private space", "Work profile" or "Dual apps", and ask an advocate or expert before changing anything.',
+
   'rule.device.bootloader-unlocked.title': 'The phone’s system software can be replaced',
   'rule.device.bootloader-unlocked.what': 'The phone’s bootloader is unlocked, so its system software can be changed.',
   'rule.device.bootloader-unlocked.why': 'Someone with the phone could install changed system software that is hard to detect.',
@@ -546,7 +603,7 @@ Usage:
 Options:
   --adb PATH        Path to adb (or to the platform-tools folder)
   --serial ID       Which phone to use when more than one is connected
-  --deep            Also compare app file fingerprints with known stalkerware samples
+  --deep            Also compare app files and their signing certificates with known stalkerware
   --json            Print the report as JSON
   --html FILE       Also save the report as an HTML file
   --iocs FILE       Use a specific stalkerware list file
@@ -617,6 +674,7 @@ Read the safety advice in the README before you change anything.`,
   'collect.step.services': 'Checking system services',
   'collect.step.root': 'Checking for root',
   'collect.step.settings': 'Reading security settings',
+  'collect.step.certificates': 'Reading who signed each app file (--deep)',
   'collect.step.hashes': 'Fingerprinting app files (--deep, can take a few minutes)',
   'collect.done': 'Snapshot saved to: {dir}',
   'collect.doneNote':

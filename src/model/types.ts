@@ -21,6 +21,7 @@ export const SOURCE_IDS = [
   'services',
   'su',
   'apkHashes',
+  'apkCerts',
 ] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 
@@ -39,6 +40,10 @@ export const APP_FACTS = [
   'indicatorStalkerware',
   'indicatorWatchware',
   'indicatorSample',
+  'indicatorCert',
+  'indicatorCertWatchware',
+  'onlyInOtherProfile',
+  'installedFromFile',
   'accessibility',
   'notificationListener',
   'deviceAdmin',
@@ -91,6 +96,7 @@ export const DEVICE_FACTS = [
   'aapmOff',
   'rootSigns',
   'bootloaderUnlocked',
+  'extraProfiles',
 ] as const;
 export type DeviceFact = (typeof DEVICE_FACTS)[number];
 
@@ -123,6 +129,12 @@ export interface AppModel {
   dataTruncated: boolean;
   indicatorMatches: IndicatorApp[];
   sampleMatch?: IndicatorSample;
+  /** --deep: SHA-1 fingerprints of the certificates that signed the app file. */
+  certSha1?: string[];
+  /** Indicator apps signed with one of those certificates. */
+  certMatches: IndicatorApp[];
+  /** Users and profiles other than the main user in which the app is installed. */
+  otherUsers: number[];
   apkSha256?: string;
   details: AppDetails;
   facts: Partial<Record<AppFact, boolean | undefined>>;
@@ -154,6 +166,8 @@ interface DeviceDetails {
   bootSignals: string[];
   intrusionLoggingService: boolean;
   playProtectValues: string[];
+  /** Users and profiles other than the main user, with how many apps are installed only there. */
+  otherUsers: { id: number; apps: number; onlyThere: number; onlyThereNonStore: number }[];
 }
 
 export interface DeviceModel {

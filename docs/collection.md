@@ -1,6 +1,6 @@
 # What `safetycatch-phone` reads from a phone
 
-Every command below is sent as `adb -s <serial> shell <command>` and must pass the read-only allowlist in `src/adb/policy.ts` before adb is started. Nothing is installed, removed, changed or written on the phone. No messages, photos, contacts, call history, notifications, browser history, backups or logs are read.
+Every command below is sent as `adb -s <serial> shell <command>` and must pass the read-only allowlist in `src/adb/policy.ts` before adb is started. Nothing is installed, removed, changed or written on the phone. No messages, photos, contacts, call history, notifications, browser history, backups or logs are read. With `--deep`, small pieces of installed app files (the programs, never their data) are read to find who signed them.
 
 | File in the snapshot | Command | Why |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ Every command below is sent as `adb -s <serial> shell <command>` and must pass t
 | `service_list.txt` | `service list` | Names of system services, to see whether Advanced Protection and intrusion logging exist (Android 16+). |
 | `which_su.txt` | `which su` | Whether a root (`su`) program is present. |
 | `deep_apk_sha256.txt` (`--deep` only) | `sha256sum <app files>` | SHA-256 of installed third-party app files (`/data/app/.../base.apk`), computed on the phone, compared with Echap's samples. Paths are validated; at most 20 per call. Nothing is copied off the phone. |
+| `deep_apk_certs.txt` (`--deep` only) | `stat -c %s <app file>`, then `xxd -p -s <offset> -l <length> <app file>` two to four times per app file | Who signed each installed third-party app file (`/data/app/.../base.apk`). The size, the last 1 KB of the file (where a ZIP says where its list of files starts) and the up to 8 KB before that list (the APK signing block) are read as hexadecimal text; for apps with only the old JAR signature, the list of files and the one signature file as well. The computer takes the certificates out of those bytes and writes one line per app file: path, signature scheme and SHA-1 fingerprints, or `failed` and why. The bytes themselves are not kept. One read is at most 4 MB; offsets and lengths must be plain numbers. Needs Android 8 or later. |
 
 If a command prints to stderr, it is saved next to the output as `<name>.stderr.txt`.
 
