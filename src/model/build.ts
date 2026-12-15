@@ -144,7 +144,13 @@ function wallClockMs(local: string): number | undefined {
   return Number.isFinite(ms) ? ms : undefined;
 }
 
-function classifyInstaller(installer: string | null | undefined, system: boolean | undefined): { source: InstallSource; name?: string } {
+function classifyInstaller(installer: string | null | undefined, system: boolean | undefined, initiating?: string | null): { source: InstallSource; name?: string } {
+  // 0.7: "adb install -i com.android.vending" sets the installer name to the Play Store, but Android keeps the real
+  // initiating package (com.android.shell for adb). AOSP: "adb installs can override the installingPackageName, but
+  // not the initiatingPackageName" (third audit).
+  if (system !== true && initiating === 'com.android.shell') {
+    return { source: 'adb', name: installer && installer !== 'com.android.shell' ? `${installer} (name set from a computer)` : 'com.android.shell' };
+  }
   if (installer === undefined) return { source: system === true ? 'system' : 'unknown' };
   if (installer !== null) {
     const play = PLAY_INSTALLERS.get(installer);
@@ -421,16 +427,25 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
   for (const pkg of allPkgs) {
     const info = dp?.packages.get(pkg);
     const path = pmPaths?.packages.get(pkg)?.path;
+    // 0.7: the SYSTEM flag in the dump counts only when the rest agrees. An app on /data/app that is not an update of
+    // a built-in app, or that "pm list packages -3" lists as third-party, cannot be a built-in app: the flag was
+    // added to the dump (see the parser), and the app is checked as an ordinary app.
+    const codePath = info?.codePath ?? path;
+    const flagSystem = info?.flags.has('SYSTEM') === true;
+    const flagContradicted =
+      flagSystem &&
+      !(pmSystem?.packages.has(pkg) ?? false) &&
+      ((pmThird?.packages.has(pkg) ?? false) || (codePath !== undefined && codePath.startsWith('/data/app/') && !(dp?.hiddenSystemPackages.has(pkg) ?? false)));
     let system: boolean | undefined;
-    if (info?.flags.has('SYSTEM') || pmSystem?.packages.has(pkg) || (path !== undefined && SYSTEM_PARTITIONS.test(path))) system = true;
+    if ((flagSystem && !flagContradicted) || pmSystem?.packages.has(pkg) || (path !== undefined && SYSTEM_PARTITIONS.test(path))) system = true;
     else if ((info !== undefined && info.flags.size > 0) || pmThird?.packages.has(pkg) || pmUsable(pmSystem)) system = false;
-    const updatedSystem = info?.flags.has('UPDATED_SYSTEM_APP') === true || (dp?.hiddenSystemPackages.has(pkg) ?? false);
+    const updatedSystem = (info?.flags.has('UPDATED_SYSTEM_APP') === true && !flagContradicted) || (dp?.hiddenSystemPackages.has(pkg) ?? false);
 
     let installer: string | null | undefined;
     if (info && Object.prototype.hasOwnProperty.call(info, 'installer')) installer = info.installer;
     else if (info && !info.truncated) installer = null; // dumpsys omits the line when there is no installer
     if (installer === undefined && pmInstallers?.packages.get(pkg)?.installer !== undefined) installer = pmInstallers.packages.get(pkg)?.installer;
-    const cls = classifyInstaller(installer, system);
+    const cls = classifyInstaller(installer, system, info?.initiatingInstaller);
     const firstInstall = info?.user0?.firstInstallTime ?? info?.firstInstallTime;
     const installMs = firstInstall !== undefined ? wallClockMs(firstInstall) : undefined;
     const installAgeDays = installMs !== undefined ? Math.floor((nowWall - installMs) / 86_400_000) : undefined;
@@ -492,7 +507,9 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
     const hasPerm = (perm: string): boolean | undefined => (granted ? granted.has(perm) : undefined);
     f.system = system;
     f.nonStore = system === true ? false : system === false ? (installer === undefined ? undefined : !(cls.source === 'play' || cls.source === 'oem-store')) : undefined;
-    f.installedByAdb = installer === undefined ? undefined : cls.source === 'adb';
+    f.installedByAdb = installer === undefined && cls.source !== 'adb' ? undefined : cls.source === 'adb';
+    if (cls.source === 'adb' && system !== true) f.nonStore = true;
+    f.dumpAltered = info === undefined ? undefined : info.tampered === true || flagContradicted;
     f.notInstalledForMainUser = info?.user0 ? info.user0.installed === false : pkgSourceOk ? false : undefined;
     f.indicatorStalkerware = app.indicatorMatches.some((m) => m.type === 'stalkerware');
     f.indicatorWatchware = app.indicatorMatches.some((m) => m.type === 'watchware');

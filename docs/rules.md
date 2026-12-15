@@ -38,7 +38,8 @@ Rule definitions and their texts are licensed Apache-2.0 and CC BY 4.0.
 | `app.can-install-apps-nonstore` | medium | heuristic | App from outside an app store can install other apps | outside a store, "install unknown apps" allowed | packages, appops |
 | `app.can-install-apps-store` | low | heuristic | App can install other apps | store app with "install unknown apps" allowed | packages, appops |
 | `app.sideloaded` | low | heuristic | App installed from outside an app store | outside a store | packages |
-| `app.installed-by-adb` | medium | heuristic | App installed from a computer | installer is `com.android.shell` (adb install) | packages |
+| `app.installed-by-adb` | medium | heuristic | App installed from a computer | installer or initiating installer is `com.android.shell` (adb install, also with `-i <store>`) | packages |
+| `app.dump-altered` | high | heuristic | App's entry in the package dump looks altered | a once-per-package line repeats, a package block ends without its user lines, or the SYSTEM flag contradicts `/data/app` or `pm list packages -3` | dumpsysPackage |
 | `app.adb-strong-access` | high | heuristic | App installed from a computer has strong access to the phone | installer is `com.android.shell` and the app has Accessibility, notification access or device admin | packages, settings |
 | `app.other-profile-nonstore` | medium | heuristic | App from outside an app store in another profile on this phone | not installed for user 0, installed for another user or profile, outside a store | packages, dumpsysPackage |
 | `app.hidden-icon-nonstore` | medium | heuristic | App from outside an app store has no icon | outside a store, enabled, no launcher activity | packages, launcher |

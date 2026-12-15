@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-15
+
+Fixes from the third audit (a multi-agent review of the code against attacks seen in 2026).
+
+### Fixed
+
+- **An adb install with a store name set by hand is still an adb install.** `adb install -i com.android.vending app.apk` makes Android record the Play Store as the installer, but it keeps the real initiating package (`com.android.shell`); AOSP says adb "can override the installingPackageName, but not the initiatingPackageName". Such an app counted as a Play app, so every rule for apps from outside a store and both adb rules stayed silent (high fell to medium in the banking-trojan test phone). The initiating package now decides, and the installer is shown as "com.android.vending (name set from a computer)".
+- **An app can no longer hide by adding lines to the package dump.** An app controls its own version name, and a line break in it can add a line such as `flags=[ SYSTEM ]` to `dumpsys package`; the app then counted as a part of Android and was skipped by every heuristic rule. The parser now reads lines that Android prints once per package only once, notes a repeat, marks a package block that ends without its user lines and a section header that appears twice, and the SYSTEM flag only counts when the app is not an ordinary `/data/app` install and not listed by `pm list packages -3`. Such an app gets the new high rule **`app.dump-altered`** and is checked as an ordinary app. Not yet confirmed on a real phone that Android prints a line break in a version name unchanged; the check costs nothing when it does not.
+- The wireless-debugging advice now carries the same safety caution as the other rules (turning it off or removing paired computers can be noticed: talk to an advocate first). A test checks every "turn off / remove / uninstall" advice for such a caution, which also changed the text for store apps that may install other apps.
+- The README's verification command named the 0.4.0 file; a test now checks that every file name in the README matches the version.
+
+### Checked
+
+- 237 tests (8 new).
+
 ## [0.6.0] - 2026-12-15
 
 ### Added

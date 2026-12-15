@@ -71,6 +71,9 @@ export const APP_FACTS = [
   'alwaysOnVpnApp',
   // 0.6: a device setting, repeated on every app so that an app rule can combine it with the app's own access
   'playProtectOff',
+  // 0.7: the app's entry in the package dump has lines that real dumps never repeat, or claims to be built in while
+  // everything else says it is not
+  'dumpAltered',
 ] as const;
 export type AppFact = (typeof APP_FACTS)[number];
 

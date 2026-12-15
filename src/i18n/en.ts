@@ -409,13 +409,21 @@ export const en = {
   'rule.app.can-install-apps-store.what': 'This app is allowed to install other apps, for example from downloaded files.',
   'rule.app.can-install-apps-store.why':
     'Browsers and file managers get this permission when someone installs an app file with them. It makes installing apps from outside an app store easier.',
-  'rule.app.can-install-apps-store.next': 'If you did not allow this, you can turn it off later under "Install unknown apps" in Settings.',
+  'rule.app.can-install-apps-store.next': 'If you did not allow this, you can turn it off under "Install unknown apps" in Settings when it is safe to make changes.',
 
   'rule.app.sideloaded.title': 'App installed from outside an app store',
   'rule.app.sideloaded.what': 'This app was not installed from Google Play or the phone maker’s app store.',
   'rule.app.sideloaded.why':
     'Most people get apps from an app store. Stalkerware is usually installed from outside the store by someone who had the phone in their hands. Many safe apps are installed this way too.',
   'rule.app.sideloaded.next': 'Check whether you recognise this app and remember installing it.',
+
+  'rule.app.dump-altered.title': 'App’s entry in the phone’s app list looks altered',
+  'rule.app.dump-altered.what':
+    'The phone’s list of installed apps shows extra lines for this app that Android never writes twice, or it calls the app built in while everything else says it was installed later.',
+  'rule.app.dump-altered.why':
+    'An app can put line breaks into its own version name and so add lines to that list, for example to look like a part of Android and avoid checks like this one. Honest apps have no reason to do this. This check treats the app as an ordinary installed app.',
+  'rule.app.dump-altered.next':
+    'Treat this as a strong warning sign. Do not remove the app yet: the person who installed it may notice. Talk to an advocate first, and keep this report.',
 
   'rule.app.installed-by-adb.title': 'App installed from a computer',
   'rule.app.installed-by-adb.what': 'This app was installed from a computer over a USB cable (with USB debugging).',
@@ -500,7 +508,7 @@ export const en = {
   'rule.device.wireless-debugging-on.what': 'The phone accepts debugging connections over Wi-Fi.',
   'rule.device.wireless-debugging-on.why': 'A computer that was paired before can control the phone over Wi-Fi, without a cable.',
   'rule.device.wireless-debugging-on.next':
-    'If you did not turn this on, someone else may have. In Developer options > Wireless debugging you can turn it off and remove paired computers.',
+    'If you did not turn this on, someone else may have, and a computer they paired may be able to reach the phone. Turning it off or removing paired computers can be noticed by that person: talk to an advocate first, and keep this report. When it is safe, Developer options > Wireless debugging lets you turn it off and remove paired computers.',
 
   'rule.device.user-ca-certs.title': 'Extra security certificates are installed',
   'rule.device.user-ca-certs.what': 'Someone added one or more security certificates to this phone (the "User" certificates).',

@@ -293,6 +293,18 @@ export const APP_RULES: readonly AppRule[] = [
     evidence: [],
   },
   {
+    // 0.7: an app can write line breaks into its own version name and so add lines to the package dump, for example a
+    // "built-in app" flag that would hide it from every other check (third audit). Honest apps have no reason to.
+    id: 'app.dump-altered',
+    scope: 'app',
+    category: 'install-source',
+    severity: 'high',
+    confidence: 'heuristic',
+    when: { all: ['dumpAltered'] },
+    needs: ['dumpsysPackage'],
+    evidence: ['installer'],
+  },
+  {
     id: 'app.installed-by-adb',
     scope: 'app',
     category: 'install-source',

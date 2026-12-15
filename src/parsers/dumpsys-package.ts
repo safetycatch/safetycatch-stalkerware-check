@@ -40,6 +40,14 @@ interface DumpsysPackageInfo {
   user0?: PackageUserState;
   /** Users and profiles other than the main user (work profile, Private Space, second user, clone): is the app installed there? */
   otherUsers: Map<number, boolean | undefined>;
+  /**
+   * 0.7: a line that should appear once per package appeared again. An app controls its own versionName, and a
+   * line break in it can add lines such as "flags=[ SYSTEM ]" to the dump (third audit). The repeat is ignored and
+   * the package is marked.
+   */
+  tampered?: boolean;
+  /** Single-value keys already read for this package (parser state; removed before returning). */
+  seenKeys?: Set<string>;
   /** The block was cut off before it ended. */
   truncated: boolean;
 }
@@ -108,6 +116,23 @@ function boolOf(value: string | undefined): boolean | undefined {
   return undefined;
 }
 
+/** Keys that real dumps print once per package (outside the per-user lines). */
+const SINGLE_VALUE_KEYS: ReadonlySet<string> = new Set([
+  'codePath',
+  'versionCode',
+  'versionName',
+  'flags',
+  'pkgFlags',
+  'privateFlags',
+  'privatePkgFlags',
+  'installerPackageName',
+  'initiatingPackageName',
+  'installInitiatingPackageName',
+  'originatingPackageName',
+  'installOriginatingPackageName',
+  'packageSource',
+]);
+
 function newPackage(pkg: string): DumpsysPackageInfo {
   return {
     pkg,
@@ -159,6 +184,7 @@ export function parseDumpsysPackage(output: string): DumpsysPackageResult {
   let actionIndent = 0;
   let lastEntry: ResolverEntry | undefined;
 
+  const seenSections = new Set<Section>();
   const finishPackage = (): void => {
     if (current && !currentIsHidden) result.packages.set(current.pkg, current);
     current = undefined;
@@ -174,8 +200,19 @@ export function parseDumpsysPackage(output: string): DumpsysPackageResult {
     // Top-level section header, e.g. "Packages:" or "Service Resolver Table:".
     if (indent === 0) {
       if (text.endsWith(':') || text.startsWith('Packages:')) {
+        // A package block always ends with its user lines. A section header straight after a package that has none,
+        // or a section that appears twice, means lines were added to the dump (a forged header cuts off the rest).
+        if (section === 'packages' && current && !currentIsHidden && current.user0 === undefined && current.otherUsers.size === 0) {
+          current.truncated = true;
+          current.tampered = true;
+          result.truncated = true;
+        }
         finishPackage();
         section = sectionFor(text.trim());
+        if (section !== 'other') {
+          if (seenSections.has(section)) result.truncated = true;
+          seenSections.add(section);
+        }
         actionName = undefined;
         lastEntry = undefined;
       }
@@ -264,6 +301,14 @@ export function parseDumpsysPackage(output: string): DumpsysPackageResult {
       if (!kvMatch || kvMatch[1] === undefined || kvMatch[2] === undefined) continue;
       const key = kvMatch[1];
       const value = kvMatch[2];
+      if (SINGLE_VALUE_KEYS.has(key) && currentUser === undefined) {
+        pkgInfo.seenKeys ??= new Set();
+        if (pkgInfo.seenKeys.has(key)) {
+          pkgInfo.tampered = true;
+          continue;
+        }
+        pkgInfo.seenKeys.add(key);
+      }
       switch (key) {
         case 'appId':
         case 'userId': {
@@ -374,5 +419,6 @@ export function parseDumpsysPackage(output: string): DumpsysPackageResult {
     if (current && !currentIsHidden) current.truncated = true;
   }
   if (current && !currentIsHidden) result.packages.set(current.pkg, current);
+  for (const info of result.packages.values()) delete info.seenKeys;
   return result;
 }
