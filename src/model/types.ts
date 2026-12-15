@@ -22,6 +22,8 @@ export const SOURCE_IDS = [
   'su',
   'apkHashes',
   'apkCerts',
+  // 0.8: `pm list users`
+  'users',
 ] as const;
 export type SourceId = (typeof SOURCE_IDS)[number];
 
@@ -74,6 +76,10 @@ export const APP_FACTS = [
   // 0.7: the app's entry in the package dump has lines that real dumps never repeat, or claims to be built in while
   // everything else says it is not
   'dumpAltered',
+  // 0.8: the app's signing key was changed (key rotation, from the package dump)
+  'keyRotated',
+  // 0.8: the app file's earlier keys were read and compared with the list (--deep)
+  'keyHistoryMatched',
 ] as const;
 export type AppFact = (typeof APP_FACTS)[number];
 
@@ -140,6 +146,8 @@ export interface AppModel {
   certMatches: IndicatorApp[];
   /** Users and profiles other than the main user in which the app is installed. */
   otherUsers: number[];
+  /** 0.8: how many earlier signing keys the package dump names (short codes only). */
+  pastSignatures?: number;
   apkSha256?: string;
   details: AppDetails;
   facts: Partial<Record<AppFact, boolean | undefined>>;
@@ -173,6 +181,8 @@ interface DeviceDetails {
   playProtectValues: string[];
   /** Users and profiles other than the main user, with how many apps are installed only there. */
   otherUsers: { id: number; apps: number; onlyThere: number; onlyThereNonStore: number }[];
+  /** 0.8: users and profiles from `pm list users` other than the main user (never their names). */
+  users: { id: number; kind: 'work' | 'profile' | 'guest' | 'user'; running: boolean; paused: boolean }[];
 }
 
 export interface DeviceModel {

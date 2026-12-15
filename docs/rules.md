@@ -39,6 +39,7 @@ Rule definitions and their texts are licensed Apache-2.0 and CC BY 4.0.
 | `app.can-install-apps-store` | low | heuristic | App can install other apps | store app with "install unknown apps" allowed | packages, appops |
 | `app.sideloaded` | low | heuristic | App installed from outside an app store | outside a store | packages |
 | `app.installed-by-adb` | medium | heuristic | App installed from a computer | installer or initiating installer is `com.android.shell` (adb install, also with `-i <store>`) | packages |
+| `app.key-rotated` | low | heuristic | App's signing key was changed; its earlier keys were not compared | app from outside a store whose `signatures=` line in `dumpsys package` lists one or more `past signatures`, and `--deep` did not read the app file (with `--deep` the earlier keys are read from the APK's v3 proof of rotation and matched with the certificate list) | dumpsysPackage |
 | `app.dump-altered` | high | heuristic | App's entry in the package dump looks altered | a once-per-package line repeats, a package block ends without its user lines, or the SYSTEM flag contradicts `/data/app` or `pm list packages -3` | dumpsysPackage |
 | `app.adb-strong-access` | high | heuristic | App installed from a computer has strong access to the phone | installer is `com.android.shell` and the app has Accessibility, notification access or device admin | packages, settings |
 | `app.other-profile-nonstore` | medium | heuristic | App from outside an app store in another profile on this phone | not installed for user 0, installed for another user or profile, outside a store | packages, dumpsysPackage |
@@ -64,7 +65,7 @@ Rule definitions and their texts are licensed Apache-2.0 and CC BY 4.0.
 | `device.patch-very-old` | medium | heuristic | Security updates are more than a year old | patch older than 365 days | getprop |
 | `device.android-unsupported` | medium | heuristic | Old Android version | Android 12L or older (SDK < 33) | getprop |
 | `device.root-signs` | high | heuristic | Signs the phone is rooted | `su` found, a root-manager app installed, or a debuggable "user" build | packages |
-| `device.extra-profile-present` | low | heuristic | This phone has more than one user or profile | `dumpsys package` lists a user other than 0 for any app (work profile, Private Space, second user, clone) | dumpsysPackage |
+| `device.extra-profile-present` | low | heuristic | This phone has more than one user or profile | `dumpsys package` lists a user other than 0 for any app (work profile, Private Space, second user, clone), or `pm list users` lists one; the evidence says for each whether it is running or "locked or stopped: its settings could not be read" | dumpsysPackage |
 | `device.bootloader-unlocked` | medium | heuristic | The phone's system software can be replaced | `ro.boot.flash.locked=0`, verified boot "orange" or vbmeta "unlocked" | getprop |
 | `device.advanced-protection-off` | low | heuristic | Advanced Protection is available but off | Android 16+ (or service present) and `advanced_protection_mode` not 1 | getprop, settings |
 | `device.play-protect-on` | safe | heuristic | Google Play Protect is on | Play Protect settings on | settings |

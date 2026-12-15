@@ -66,10 +66,16 @@ const ID_V2 = 0x7109871a;
 const ID_V3 = 0xf05368c0;
 const ID_PADDING = 0x42726577;
 
-function signerBlock(certificates: Uint8Array[], v3: boolean): Buffer {
+/** A v3 key history ("proof of rotation") naming these certificates, oldest first (apksig's layout). */
+function lineageAttribute(certificates: Uint8Array[]): Buffer {
+  const nodes = certificates.map((c) => prefixed(prefixed(prefixed(c), u32(0x0103)), u32(0x1f), u32(0x0103), prefixed(filler(256, 6))));
+  return prefixed(u32(0x3ba06f8c), u32(1), ...nodes);
+}
+
+function signerBlock(certificates: Uint8Array[], v3: boolean, lineage?: Uint8Array[]): Buffer {
   const digests = prefixed(prefixed(u32(0x0103), prefixed(filler(32, 3))));
   const certs = prefixed(...certificates.map((c) => prefixed(c)));
-  const attributes = prefixed();
+  const attributes = lineage ? prefixed(prefixed(u32(0x12345678), filler(8, 7)), lineageAttribute(lineage)) : prefixed();
   const signedData = v3 ? prefixed(digests, certs, u32(24), u32(0x7fffffff), attributes) : prefixed(digests, certs, attributes);
   const signatures = prefixed(prefixed(u32(0x0103), prefixed(filler(256, 4))));
   const publicKey = prefixed(filler(294, 5));
@@ -86,6 +92,8 @@ export interface ApkSpec {
   v1?: Uint8Array[];
   v2?: Uint8Array[];
   v3?: Uint8Array[];
+  /** 0.8: the v3 signer's key history (earlier certificates, then the current one), as a proof-of-rotation attribute. */
+  v3Lineage?: Uint8Array[];
   /** Store the v1 signature file without compression. */
   storeV1?: boolean;
   /** Extra bytes of padding inside the signing block (real blocks are padded to 4096). */
@@ -129,7 +137,7 @@ export function buildApk(spec: ApkSpec = {}): Buffer {
   if (spec.v2 || spec.v3 || spec.emptyBlock) {
     const pairs: Buffer[] = [];
     if (spec.v2) pairs.push(pair(ID_V2, signerBlock(spec.v2, false)));
-    if (spec.v3) pairs.push(pair(ID_V3, signerBlock(spec.v3, true)));
+    if (spec.v3) pairs.push(pair(ID_V3, signerBlock(spec.v3, true, spec.v3Lineage)));
     pairs.push(pair(ID_PADDING, Buffer.alloc(spec.blockPadding ?? 1500)));
     const body = Buffer.concat(pairs);
     const size = u64(body.length + 24);

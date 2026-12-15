@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-16
+
+Two items from the second audit, written against AOSP source. **Built from AOSP source and synthetic test files; not yet run on a real phone.**
+
+### Added
+
+- **Signing-key history.** `dumpsys package` prints, for each app, `past signatures:[…]` (AOSP `PackageSignatures`). An app whose key was changed lists its earlier keys there, but only as short hash codes, which cannot be compared with Echap's certificate list. New low rule **`app.key-rotated`** for apps from outside a store: "signing key was changed; its earlier keys were not compared", with the advice to run `--deep`. With `--deep`, the earlier certificates are now read from the APK's v3 "proof of rotation" and matched like the current one, and the note goes away. An empty list counts as "not changed"; a line cut inside the list counts as "could not tell", never as "not changed"; a forged empty line cannot hide a real one.
+- **Users and profiles.** New read-only step `pm list users` (exactly; `-v`, `create-user` and anything else are refused). The parser keeps the user number, flags and running state and **never the name**: names are replaced before the output is written to the snapshot, and a name containing `:` or `}` cannot add a user. "This phone has more than one user or profile" now also fires from this list, and says for each profile whether it is a work profile, another profile (Private Space, app copies), a guest or another user, and whether it is running or "locked or stopped: its settings could not be read".
+
+### Checked
+
+- 251 tests (14 new).
+
 ## [0.7.0] - 2026-12-15
 
 Fixes from the third audit (a multi-agent review of the code against attacks seen in 2026).

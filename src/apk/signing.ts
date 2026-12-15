@@ -96,7 +96,7 @@ export function signingBlockLength(footer: Uint8Array): number | undefined {
 export interface BlockCertificates {
   /** Signature schemes found, e.g. ["v2", "v3"]. */
   schemes: string[];
-  /** The certificates (DER) the signers name, oldest scheme first, without duplicates. */
+  /** The certificates (DER) the signers name, oldest scheme first, then (0.8) a v3 signer's earlier keys, without duplicates. */
   certificates: Uint8Array[];
 }
 
@@ -109,7 +109,30 @@ function prefixed(b: Uint8Array, at: number): { data: Uint8Array; next: number }
   return { data: b.subarray(at + 4, end), next: end };
 }
 
-function signerCertificates(value: Uint8Array, out: Uint8Array[]): void {
+/** v3 "proof of rotation" attribute: the app's earlier signing certificates (its key history). */
+const PROOF_OF_ROTATION_ID = 0x3ba06f8c;
+const MAX_LINEAGE_NODES = 16;
+
+/**
+ * 0.8: the earlier certificates of an app whose key was rotated. Lineage = [u32 version] then nodes, each
+ * [signed data = [certificate][u32 algorithm]][u32 flags][u32 algorithm][signature], every piece length-prefixed
+ * (apksig V3SigningCertificateLineage). Only the certificates are read.
+ */
+function lineageCertificates(value: Uint8Array, out: Uint8Array[]): void {
+  if (value.length < 4 || view(value).getUint32(0, true) !== 1) return;
+  let at = 4;
+  for (let n = 0; n < MAX_LINEAGE_NODES && at < value.length && out.length < MAX_CERTS; n++) {
+    const node = prefixed(value, at);
+    if (!node) return;
+    at = node.next;
+    const signedData = prefixed(node.data, 0);
+    if (!signedData) continue;
+    const cert = prefixed(signedData.data, 0);
+    if (cert && cert.data.length > 0 && cert.data.length <= MAX_CERT_BYTES) out.push(cert.data);
+  }
+}
+
+function signerCertificates(value: Uint8Array, out: Uint8Array[], v3: boolean): void {
   const signers = prefixed(value, 0);
   if (!signers) return;
   let at = 0;
@@ -130,6 +153,17 @@ function signerCertificates(value: Uint8Array, out: Uint8Array[]): void {
       if (!cert) break;
       c = cert.next;
       if (cert.data.length > 0 && cert.data.length <= MAX_CERT_BYTES) out.push(cert.data);
+    }
+    // v3 and v3.1: [min SDK][max SDK][attributes]; the key history is one attribute.
+    if (!v3) continue;
+    const attributes = prefixed(signedData.data, certificates.next + 8);
+    if (!attributes) continue;
+    let a = 0;
+    for (let k = 0; k < 32 && a < attributes.data.length; k++) {
+      const attribute = prefixed(attributes.data, a);
+      if (!attribute || attribute.data.length < 4) break;
+      a = attribute.next;
+      if (view(attribute.data).getUint32(0, true) === PROOF_OF_ROTATION_ID) lineageCertificates(attribute.data.subarray(4), out);
     }
   }
 }
@@ -155,7 +189,7 @@ export function certificatesFromSigningBlock(block: Uint8Array): BlockCertificat
     const scheme = SCHEMES.get(dv.getUint32(at + 8, true));
     if (scheme !== undefined) {
       if (!schemes.includes(scheme)) schemes.push(scheme);
-      signerCertificates(block.subarray(at + 12, at + 8 + length), found);
+      signerCertificates(block.subarray(at + 12, at + 8 + length), found, scheme !== 'v2');
     }
     at += 8 + length;
   }

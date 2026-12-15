@@ -89,6 +89,10 @@ const APP_CASES: Record<string, { yes: AF; no: AF[] }> = {
   'app.can-install-apps-store': { yes: { ...FROM_STORE, canInstallPackages: true }, no: [{ ...BUILT_IN, canInstallPackages: true }] },
   'app.sideloaded': { yes: { ...SIDELOADED }, no: [{ ...FROM_STORE }, { ...BUILT_IN }, { ...SIDELOADED, notInstalledForMainUser: true }] },
   'app.installed-by-adb': { yes: { ...SIDELOADED, installedByAdb: true }, no: [{ ...SIDELOADED, installedByAdb: false }] },
+  'app.key-rotated': {
+    yes: { ...SIDELOADED, keyRotated: true, keyHistoryMatched: false },
+    no: [{ ...SIDELOADED, keyRotated: false, keyHistoryMatched: false }, { ...SIDELOADED, keyRotated: true, keyHistoryMatched: true }, { ...FROM_STORE, keyRotated: true, keyHistoryMatched: false }],
+  },
   'app.dump-altered': { yes: { ...FROM_STORE, dumpAltered: true }, no: [{ ...SIDELOADED, dumpAltered: false }] },
   'app.hidden-icon-nonstore': { yes: { ...SIDELOADED, noLauncherIcon: true }, no: [{ ...FROM_STORE, noLauncherIcon: true }] },
   'app.secret-code-nonstore': {

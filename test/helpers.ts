@@ -159,7 +159,7 @@ export function modelWith(appFacts: Partial<Record<AppFact, boolean | undefined>
     sources,
     apps: new Map([[app.pkg, app]]),
     facts: { ...deviceFacts },
-    details: { userCaFiles: [], vpnInterfaces: [], suPaths: [], rootApps: [], bootSignals: [], intrusionLoggingService: false, playProtectValues: [], otherUsers: [] },
+    details: { userCaFiles: [], vpnInterfaces: [], suPaths: [], rootApps: [], bootSignals: [], intrusionLoggingService: false, playProtectValues: [], otherUsers: [], users: [] },
     nowMs: FIXED_NOW.getTime(),
     nowSource: 'phone',
     recentDays: 30,

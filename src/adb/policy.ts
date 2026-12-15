@@ -115,7 +115,9 @@ export function checkReadOnlyCommand(args: readonly string[]): string | undefine
         ? undefined
         : 'date is only allowed with a read-only format string';
     case 'pm': {
-      if (rest[0] !== 'list' || rest[1] !== 'packages') return 'only "pm list packages" is allowed';
+      // 0.8: "pm list users" exactly (no -v, which adds more detail; nothing that creates or removes a user).
+      if (same(rest, ['list', 'users'])) return undefined;
+      if (rest[0] !== 'list' || rest[1] !== 'packages') return 'only "pm list packages" and "pm list users" are allowed';
       const flags = rest.slice(2);
       if (flags.length > 1) return 'at most one pm list flag';
       if (flags.length === 1 && !(PM_LIST_FLAGS as readonly string[]).includes(flags[0] ?? '')) {

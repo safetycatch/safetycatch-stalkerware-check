@@ -46,6 +46,13 @@ interface DumpsysPackageInfo {
    * the package is marked.
    */
   tampered?: boolean;
+  /**
+   * 0.8: the app's signing key was changed (v3 key rotation): the "past signatures:[…]" list on its
+   * "signatures=" line has entries. False when the list is empty; undefined when no complete list was read.
+   */
+  keyRotated?: boolean;
+  /** How many earlier keys that list names (short hash codes only, so they cannot be matched with a list). */
+  pastSignatures?: number;
   /** Single-value keys already read for this package (parser state; removed before returning). */
   seenKeys?: Set<string>;
   /** The block was cut off before it ended. */
@@ -80,6 +87,7 @@ export const SECRET_CODE_SCHEME = 'android_secret_code';
 const SECRET_CODE_HEADER_RE = /^(android_secret_code):s*$/;
 const ACTION_HEADER_RE = /^([A-Za-z0-9_]{1,100}(?:\.[A-Za-z0-9_]{1,100}){1,20}):\s*$/;
 const RESOLVER_ENTRY_RE = /^[0-9a-fA-F]{1,16} ([A-Za-z0-9_.]{1,255}\/[A-Za-z0-9_.$]{1,300})(?:\s|$)/;
+const PAST_SIGNATURES_RE = /past signatures:\[(.*)$/;
 const CATEGORY_RE = /^Category: "([A-Za-z0-9_.]{1,200})"/;
 
 function parseFlagList(value: string): Set<string> {
@@ -367,6 +375,22 @@ export function parseDumpsysPackage(output: string): DumpsysPackageResult {
           if (t === undefined) break;
           if (currentUser === 0 && pkgInfo.user0) pkgInfo.user0.firstInstallTime = t;
           else if (currentUser === undefined) pkgInfo.firstInstallTime = t;
+          break;
+        }
+        case 'signatures': {
+          // "PackageSignatures{… version:3, signatures:[…], past signatures:[1a2b3c flags: 17, …]}" (PackageSignatures.toString).
+          // A forged earlier line cannot hide a rotation: once any line shows one, it stays shown.
+          const past = PAST_SIGNATURES_RE.exec(value);
+          if (!past || past[1] === undefined) break;
+          const close = past[1].indexOf(']');
+          if (close < 0) break; // the line was cut inside the list: we cannot tell
+          const entries = past[1].slice(0, close).split(',').filter((e) => /[0-9a-fA-F]/.test(e)).length;
+          if (entries > 0) {
+            pkgInfo.keyRotated = true;
+            pkgInfo.pastSignatures = Math.max(pkgInfo.pastSignatures ?? 0, entries);
+          } else if (pkgInfo.keyRotated === undefined) {
+            pkgInfo.keyRotated = false;
+          }
           break;
         }
         case 'lastUpdateTime': {

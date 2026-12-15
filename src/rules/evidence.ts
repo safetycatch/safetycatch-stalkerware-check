@@ -57,6 +57,9 @@ export function appEvidence(app: AppModel, kinds: readonly AppEvidence[]): strin
       case 'otherProfiles':
         if (app.otherUsers.length > 0) out.push(t('evidence.otherProfiles', { ids: app.otherUsers.join(', ') }));
         break;
+      case 'keyHistory':
+        if (app.pastSignatures !== undefined) out.push(t('evidence.keyHistory', { n: app.pastSignatures }));
+        break;
       case 'apkHash':
         if (app.apkSha256 !== undefined) out.push(t('evidence.apkHash', { hash: app.apkSha256 }));
         break;
@@ -152,6 +155,11 @@ export function deviceEvidence(model: DeviceModel, kinds: readonly DeviceEvidenc
         break;
       case 'profiles':
         for (const u of d.otherUsers) out.push(t('evidence.profile', { id: u.id, apps: u.apps, onlyThere: u.onlyThere, nonStore: u.onlyThereNonStore }));
+        break;
+      case 'users':
+        for (const u of d.users) {
+          out.push(t('evidence.user', { id: u.id, kind: t(`userKind.${u.kind}`), state: t(u.running ? (u.paused ? 'userState.paused' : 'userState.running') : 'userState.stopped') }));
+        }
         break;
     }
   }

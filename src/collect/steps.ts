@@ -1,5 +1,6 @@
 import { APPOPS_QUERIED, LAUNCHER_QUERY } from '../adb/policy.ts';
 import type { MessageKey } from '../i18n/index.ts';
+import { redactUserNames } from '../parsers/users.ts';
 
 // The complete list of read-only things `collect` and `scan` read from a
 // phone. docs/collection.md explains each one in plain language. Each step
@@ -14,6 +15,8 @@ export interface CollectStep {
   labelKey: MessageKey;
   /** Android version (SDK level) the command first appeared in, if known. */
   minSdk?: number;
+  /** 0.8: rewrite the output before it is kept (used to drop personal names). */
+  redact?: (stdout: string) => string;
 }
 
 const MB = 1024 * 1024;
@@ -39,6 +42,7 @@ export const STEP_IDS = {
   vpn: 'dumpsys_vpn_management',
   services: 'service_list',
   su: 'which_su',
+  users: 'pm_list_users',
   apkHashes: 'deep_apk_sha256',
   apkCerts: 'deep_apk_certs',
 } as const;
@@ -77,6 +81,8 @@ export const COLLECT_STEPS: readonly CollectStep[] = [
   { id: STEP_IDS.vpn, file: 'dumpsys_vpn_management.txt', args: ['dumpsys', 'vpn_management'], timeoutMs: QUICK, maxBytes: 4 * MB, labelKey: 'collect.step.network', minSdk: 31 },
   { id: STEP_IDS.services, file: 'service_list.txt', args: ['service', 'list'], timeoutMs: QUICK, maxBytes: 4 * MB, labelKey: 'collect.step.services' },
   { id: STEP_IDS.su, file: 'which_su.txt', args: ['which', 'su'], timeoutMs: QUICK, maxBytes: MB, labelKey: 'collect.step.root' },
+  // 0.8: which users and profiles exist and whether each is running. Names are replaced before anything is kept.
+  { id: STEP_IDS.users, file: 'pm_list_users.txt', args: ['pm', 'list', 'users'], timeoutMs: QUICK, maxBytes: MB, labelKey: 'collect.step.users', redact: redactUserNames },
 ];
 
 /** The settings step is made of many `settings get` calls written to one file. */

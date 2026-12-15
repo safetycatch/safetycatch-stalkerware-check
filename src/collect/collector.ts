@@ -87,7 +87,8 @@ export async function collectSnapshot(options: CollectOptions): Promise<Snapshot
         durationMs: Date.now() - started,
       };
       if (result.spawnError !== undefined) meta.spawnError = result.spawnError;
-      store(step.id, step.file, ['adb', 'shell', ...step.args], result.stdout, result.stderr.slice(0, 64 * 1024), meta);
+      const stdout = step.redact ? step.redact(result.stdout) : result.stdout;
+      store(step.id, step.file, ['adb', 'shell', ...step.args], stdout, result.stderr.slice(0, 64 * 1024), meta);
     }
 
     // Settings: one `settings get` per allowlisted key, written to one file.

@@ -305,6 +305,19 @@ export const APP_RULES: readonly AppRule[] = [
     evidence: ['installer'],
   },
   {
+    // 0.8: the published certificate list is matched against an app's signing key. An app whose key was changed has
+    // earlier keys too; the package dump shows only short codes for them, so only --deep (which reads the app file)
+    // can compare them. A low note for apps from outside a store, gone once --deep has matched the history.
+    id: 'app.key-rotated',
+    scope: 'app',
+    category: 'install-source',
+    severity: 'low',
+    confidence: 'heuristic',
+    when: { all: [NONSTORE_APP, 'keyRotated', { not: 'keyHistoryMatched' }] },
+    needs: ['dumpsysPackage'],
+    evidence: ['keyHistory', 'installer'],
+  },
+  {
     id: 'app.installed-by-adb',
     scope: 'app',
     category: 'install-source',
@@ -483,7 +496,7 @@ export const DEVICE_RULES: readonly DeviceRule[] = [
   { id: 'device.patch-very-old', scope: 'device', category: 'device', severity: 'medium', confidence: 'heuristic', when: 'patchVeryOld', needs: ['getprop'], evidence: ['patch'], link: 'androidVersion' },
   { id: 'device.android-unsupported', scope: 'device', category: 'device', severity: 'medium', confidence: 'heuristic', when: 'androidUnsupported', needs: ['getprop'], evidence: ['android'], link: 'androidVersion' },
   { id: 'device.root-signs', scope: 'device', category: 'device', severity: 'high', confidence: 'heuristic', when: 'rootSigns', needs: ['packages'], evidence: ['root'] },
-  { id: 'device.extra-profile-present', scope: 'device', category: 'device', severity: 'low', confidence: 'heuristic', when: 'extraProfiles', needs: ['dumpsysPackage'], evidence: ['profiles'] },
+  { id: 'device.extra-profile-present', scope: 'device', category: 'device', severity: 'low', confidence: 'heuristic', when: 'extraProfiles', needs: ['dumpsysPackage'], evidence: ['profiles', 'users'] },
   { id: 'device.bootloader-unlocked', scope: 'device', category: 'device', severity: 'medium', confidence: 'heuristic', when: 'bootloaderUnlocked', needs: ['getprop'], evidence: ['boot'] },
   {
     id: 'device.advanced-protection-off',

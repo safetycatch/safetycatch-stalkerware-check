@@ -32,9 +32,10 @@ export type AppEvidence =
   | 'permissions'
   | 'hceServices'
   | 'capabilities'
-  | 'apkHash';
+  | 'apkHash'
+  | 'keyHistory';
 
-export type DeviceEvidence = 'playProtect' | 'userCaFiles' | 'proxy' | 'privateDns' | 'vpn' | 'patch' | 'android' | 'root' | 'boot' | 'aapm' | 'profiles';
+export type DeviceEvidence = 'playProtect' | 'userCaFiles' | 'proxy' | 'privateDns' | 'vpn' | 'patch' | 'android' | 'root' | 'boot' | 'aapm' | 'profiles' | 'users';
 
 interface RuleBase {
   /** Stable id, e.g. "app.accessibility-nonstore". Messages live under rule.<id>.* */

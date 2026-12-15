@@ -6,6 +6,7 @@ import { parseDumpsysPackage, SECRET_CODE_SCHEME, type DumpsysPackageResult } fr
 import { parseGetprop } from '../parsers/getprop.ts';
 import { parsePmList, type PmListResult } from '../parsers/pm-list.ts';
 import { parseRoles } from '../parsers/roles.ts';
+import { parseUserList } from '../parsers/users.ts';
 import { parseSettingsFile, splitComponentList, type SettingsResult } from '../parsers/settings.ts';
 import {
   parseApkCerts,
@@ -200,7 +201,7 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
     sources,
     apps: new Map(),
     facts: {},
-    details: { userCaFiles: [], vpnInterfaces: [], suPaths: [], rootApps: [], bootSignals: [], intrusionLoggingService: false, playProtectValues: [], otherUsers: [] },
+    details: { userCaFiles: [], vpnInterfaces: [], suPaths: [], rootApps: [], bootSignals: [], intrusionLoggingService: false, playProtectValues: [], otherUsers: [], users: [] },
     nowMs,
     nowSource,
     recentDays: options.recentDays,
@@ -481,6 +482,7 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
     if (installAgeDays !== undefined) app.installAgeDays = installAgeDays;
     if (info?.versionName !== undefined) app.versionName = info.versionName;
     if (info?.targetSdk !== undefined) app.targetSdk = info.targetSdk;
+    if (info?.pastSignatures !== undefined) app.pastSignatures = info.pastSignatures;
     if (keyboardPkg === pkg && imeRaw) app.details.keyboard = imeRaw;
     if (path !== undefined && hashes) {
       const h = hashes.hashes.get(path);
@@ -510,6 +512,9 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
     f.installedByAdb = installer === undefined && cls.source !== 'adb' ? undefined : cls.source === 'adb';
     if (cls.source === 'adb' && system !== true) f.nonStore = true;
     f.dumpAltered = info === undefined ? undefined : info.tampered === true || flagContradicted;
+    // 0.8: key rotation (signature scheme v3) exists from Android 9 (SDK 28); older phones cannot have it.
+    f.keyRotated = info?.keyRotated ?? (sdk !== undefined && sdk < 28 && info !== undefined && !info.truncated ? false : undefined);
+    f.keyHistoryMatched = certChecked === true;
     f.notInstalledForMainUser = info?.user0 ? info.user0.installed === false : pkgSourceOk ? false : undefined;
     f.indicatorStalkerware = app.indicatorMatches.some((m) => m.type === 'stalkerware');
     f.indicatorWatchware = app.indicatorMatches.some((m) => m.type === 'watchware');
@@ -574,6 +579,16 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
     }
     model.details.otherUsers = [...users.values()].sort((a, b) => a.id - b.id).slice(0, 16);
     df.extraProfiles = users.size > 0 ? true : dp.truncated ? undefined : false;
+  }
+  // 0.8: the user list says which users exist and which are running (a stopped or locked one cannot be read at all).
+  const usersOut = out(snapshot, STEP_IDS.users);
+  const userList = usersOut ? parseUserList(textOf(usersOut)) : undefined;
+  if (userList) {
+    sources.set('users', userList.status === 'ok' ? (userList.tampered ? { status: 'partial', detail: 'a user appeared twice' } : { status: 'ok' }) : { status: userList.status });
+    if (userList.status === 'ok') {
+      model.details.users = userList.users.filter((u) => u.id !== 0).slice(0, 16).map((u) => ({ id: u.id, kind: u.kind, running: u.running, paused: u.paused }));
+      if (model.details.users.length > 0) df.extraProfiles = true;
+    }
   }
   const pv = setting('global/package_verifier_enable');
   const pc = setting('global/package_verifier_user_consent');

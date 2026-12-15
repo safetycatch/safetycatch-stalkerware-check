@@ -126,6 +126,7 @@ export const en = {
   'source.su': 'root check',
   'source.apkHashes': 'app file fingerprints (--deep)',
   'source.apkCerts': 'who signed each app file (--deep)',
+  'source.users': 'users and profiles on the phone',
 
   // After the check
   'after.debugging':
@@ -156,7 +157,7 @@ export const en = {
   // Limitations
   'limits.list': 'This check only knows the stalkerware on Echap’s public list and the warning signs described in this report. New or custom monitoring tools can be missed.',
   'limits.root': 'Without root access, adb cannot look inside other apps, their files or their network traffic.',
-  'limits.users': 'It checks the phone’s main user. Other users and work profiles are only partly checked.',
+  'limits.users': 'It checks the phone’s main user. Other users and work profiles are listed, and apps on the stalkerware list are found in every profile, but what an app may do there is not checked. A locked or stopped profile cannot be read at all.',
   'limits.names': 'Apps are shown by their package name (for example com.example.app), which can be different from the name you see on the screen.',
   'limits.accounts': 'Someone can also monitor you through shared accounts, cloud backups or a second device. A clean result here does not rule that out. The checklist "Accounts, linked devices and trackers" shows how to look at those yourself.',
 
@@ -207,6 +208,15 @@ export const en = {
   'evidence.certificateMatch': 'Signed with a certificate that Echap lists for: {name} ({type})',
   'evidence.certificate': 'Signing certificate SHA-1: {hashes}',
   'evidence.otherProfiles': 'Installed in user or profile number: {ids}',
+  'evidence.keyHistory': 'Earlier signing keys named by the phone: {n} (as short codes, which cannot be compared with the list)',
+  'evidence.user': 'User or profile {id} ({kind}): {state}',
+  'userKind.work': 'work profile',
+  'userKind.profile': 'profile, for example a Private Space or app copies',
+  'userKind.guest': 'guest',
+  'userKind.user': 'another user',
+  'userState.running': 'running',
+  'userState.paused': 'paused or locked',
+  'userState.stopped': 'locked or stopped: its settings could not be read',
   'evidence.profile': 'User or profile {id}: {apps} apps installed; {onlyThere} of them only there, {nonStore} of those from outside an app store',
   'evidence.installer': 'Installed from: {source}',
   'evidence.installerStartedBy': 'Install started by: {pkg}',
@@ -424,6 +434,11 @@ export const en = {
     'An app can put line breaks into its own version name and so add lines to that list, for example to look like a part of Android and avoid checks like this one. Honest apps have no reason to do this. This check treats the app as an ordinary installed app.',
   'rule.app.dump-altered.next':
     'Treat this as a strong warning sign. Do not remove the app yet: the person who installed it may notice. Talk to an advocate first, and keep this report.',
+
+  'rule.app.key-rotated.title': 'App’s signing key was changed; its earlier keys were not compared',
+  'rule.app.key-rotated.what': 'This app, from outside an app store, has been signed with more than one key over time. Android keeps the history. Honest apps sometimes change their key too.',
+  'rule.app.key-rotated.why': 'Known stalkerware is also recognised by its signing key. The phone’s app list shows the earlier keys only as short codes, so this check could not compare them with the list.',
+  'rule.app.key-rotated.next': 'Run the check again with --deep: it reads the earlier keys from the app file itself and compares them with the list.',
 
   'rule.app.installed-by-adb.title': 'App installed from a computer',
   'rule.app.installed-by-adb.what': 'This app was installed from a computer over a USB cable (with USB debugging).',
@@ -691,6 +706,7 @@ Read the safety advice in the README before you change anything.`,
   'collect.step.network': 'Checking VPN connections',
   'collect.step.services': 'Checking system services',
   'collect.step.root': 'Checking for root',
+  'collect.step.users': 'Listing users and profiles',
   'collect.step.settings': 'Reading security settings',
   'collect.step.certificates': 'Reading who signed each app file (--deep)',
   'collect.step.hashes': 'Fingerprinting app files (--deep, can take a few minutes)',
