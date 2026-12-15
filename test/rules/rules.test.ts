@@ -40,6 +40,18 @@ const APP_CASES: Record<string, { yes: AF; no: AF[] }> = {
       { ...FROM_STORE, installedFromFile: true, accessibility: true },
     ],
   },
+  'app.strong-access-protect-off': {
+    yes: { ...SIDELOADED, playProtectOff: true, accessibility: true, notificationListener: false, deviceAdmin: false },
+    no: [
+      // Play Protect off and only store apps with that access: the device finding alone is enough.
+      { ...FROM_STORE, playProtectOff: true, accessibility: true, notificationListener: true, deviceAdmin: false },
+      // Play Protect on: the app's own findings are enough.
+      { ...SIDELOADED, playProtectOff: false, accessibility: true, notificationListener: true, deviceAdmin: true },
+      // Off, outside a store, but none of the three kinds of strong access.
+      { ...SIDELOADED, playProtectOff: true, accessibility: false, notificationListener: false, deviceAdmin: false },
+      { ...BUILT_IN, playProtectOff: true, accessibility: true },
+    ],
+  },
   'app.adb-strong-access': {
     yes: { ...SIDELOADED, installedByAdb: true, accessibility: false, notificationListener: false, deviceAdmin: true },
     no: [

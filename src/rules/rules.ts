@@ -167,6 +167,20 @@ export const APP_RULES: readonly AppRule[] = [
     evidence: ['installer', 'accessibilityServices', 'notificationListeners'],
   },
   {
+    // 0.6: install guides of stalkerware products tell the installer to switch Play Protect off first (EFF and
+    // AV-Comparatives, November 2025). Off alone is medium (device.play-protect-off); off together with an app from
+    // outside a store that holds one of the three strongest kinds of access is a stronger sign, worded as a sign.
+    id: 'app.strong-access-protect-off',
+    scope: 'app',
+    category: 'app-access',
+    severity: 'high',
+    confidence: 'heuristic',
+    when: { all: [NONSTORE_APP, 'playProtectOff', { any: ['accessibility', 'notificationListener', 'deviceAdmin'] }] },
+    needs: ['packages', 'settings'],
+    evidence: ['installer', 'accessibilityServices', 'notificationListeners', 'deviceAdmins'],
+    link: 'playProtect',
+  },
+  {
     id: 'app.device-admin-nonstore',
     scope: 'app',
     category: 'app-access',

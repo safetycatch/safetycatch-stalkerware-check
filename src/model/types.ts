@@ -69,6 +69,8 @@ export const APP_FACTS = [
   'recentlyInstalled',
   'batteryExempt',
   'alwaysOnVpnApp',
+  // 0.6: a device setting, repeated on every app so that an app rule can combine it with the app's own access
+  'playProtectOff',
 ] as const;
 export type AppFact = (typeof APP_FACTS)[number];
 

@@ -40,7 +40,7 @@ You need a computer (Windows, macOS or Linux), a USB cable that carries data, an
 3. **This tool**, with one command. On Windows, open **Command Prompt** (Start, type `cmd`); on macOS or Linux, open Terminal. The line for the newest version is always on the [latest release](https://github.com/safetycatch/safetycatch-stalkerware-check/releases/latest).
 
    ```sh
-   npm install -g https://github.com/safetycatch/safetycatch-stalkerware-check/releases/download/v0.5.0/safetycatch-stalkerware-check-0.5.0.tgz
+   npm install -g https://github.com/safetycatch/safetycatch-stalkerware-check/releases/download/v0.6.0/safetycatch-stalkerware-check-0.6.0.tgz
    safetycatch-phone doctor
    ```
 

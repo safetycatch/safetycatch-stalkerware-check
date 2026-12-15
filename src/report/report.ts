@@ -285,7 +285,7 @@ export function buildReport(input: ReportInput): Report {
     unreadSources,
     manualChecks,
     checklist: accountChecklist(),
-    after: [t('after.debugging'), t('after.keep'), t('after.share'), t('safety.computer')],
+    after: [t('after.debugging'), t('after.limits'), t('after.keep'), t('after.share'), t('safety.computer')],
     about,
     limits: [t('limits.list'), t('limits.root'), t('limits.users'), t('limits.names'), t('limits.accounts')],
     indicators: {

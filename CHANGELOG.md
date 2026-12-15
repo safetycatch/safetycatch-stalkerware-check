@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
+### Added
+
+- **`app.strong-access-protect-off`** (high). An app from outside an app store that holds Accessibility, notification access or device admin, on a phone where Google Play Protect is turned off. Each sign alone was already reported; together they are the usual state of a phone on which someone installed a monitoring app by hand, because Play Protect has to be switched off (or its warning dismissed) first. The finding links to the Play Protect steps.
+- **After the check:** the report now says in plain words that a check like this cannot prove that nothing is watching, that a trained tech-safety advocate may be needed to know for sure, and that restoring apps from a backup after a reset can bring a monitoring app back.
+
 ## [0.5.0] - 2026-12-11
 
 From an audit against 2025-2026 reports. The theme is reach: what the checks did not get to see.

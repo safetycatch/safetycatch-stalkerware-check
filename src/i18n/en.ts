@@ -130,6 +130,8 @@ export const en = {
   // After the check
   'after.debugging':
     'If you turned on USB debugging for this check, you can turn it off in Settings > System > Developer options, and tap "Revoke USB debugging authorizations". If someone checks your phone, think first about whether they could notice settings being turned on or off.',
+  'after.limits':
+    'A check like this cannot prove that nothing on a phone is watching. If you still think someone is watching, a trained professional such as a tech-safety advocate may be needed to know for sure. If you later reset this phone or set up a new one, restoring apps from a backup can bring a monitoring app back; install your apps again from the app store instead.',
   'after.keep': 'Keep this report and any snapshot in a safe place. They show what the phone looked like at the time of the check.',
   'after.share':
     'You can share the snapshot folder with an advocate or expert. It holds technical information about the phone and its apps, but no messages, photos, contacts or call history.',
@@ -342,6 +344,14 @@ export const en = {
     'Since Android 13 the phone refuses this access to an app installed from a file. It only works after someone opens the app’s page in Settings and chooses "Allow restricted settings", which needs the unlocked phone and is done on purpose. Some people do this themselves for a tool they trust.',
   'rule.app.restricted-setting-unlocked.next':
     'If you did not do this yourself, treat it as a strong warning sign. Talk to an advocate before changing anything, and keep this report.',
+
+  'rule.app.strong-access-protect-off.title': 'App from outside an app store has strong access, and Play Protect is off',
+  'rule.app.strong-access-protect-off.what':
+    'This app did not come from an app store. It can read the screen or the notifications, or it is a device admin. At the same time the phone’s built-in app scanner (Google Play Protect) is turned off.',
+  'rule.app.strong-access-protect-off.why':
+    'Each of these can have an ordinary reason. Together they are a warning sign, not proof: instructions for installing monitoring apps often tell the installer to turn Play Protect off first, so that the phone does not warn about the app.',
+  'rule.app.strong-access-protect-off.next':
+    'If you did not set this up yourself, do not remove the app or turn Play Protect back on yet. The person who installed it may notice, and that can put you at risk. Talk to an advocate first, and keep this report.',
 
   'rule.app.device-admin-nonstore.title': 'App from outside an app store is a device admin',
   'rule.app.device-admin-nonstore.what': 'This app is a "device admin" and was not installed from an app store.',

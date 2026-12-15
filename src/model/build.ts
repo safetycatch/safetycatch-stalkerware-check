@@ -568,6 +568,8 @@ export function buildModel(snapshot: Snapshot, options: BuildOptions): DeviceMod
     df.playProtectOff = off ? true : on ? false : undefined;
     df.playProtectOn = on ? true : off ? false : undefined;
   }
+  // 0.6: unknown stays unknown, so the app rule that uses it reports "could not check" and never a false "fine"
+  for (const app of model.apps.values()) app.facts.playProtectOff = df.playProtectOff;
   if (settingRead('global/verifier_verify_adb_installs')) df.adbInstallVerifyOff = setting('global/verifier_verify_adb_installs') === '0';
   if (sdk !== undefined && settings) {
     df.unknownSourcesLegacy = sdk < 26 ? setting('secure/install_non_market_apps') === '1' || setting('global/install_non_market_apps') === '1' : false;
