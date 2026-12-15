@@ -24,6 +24,7 @@ All strings are in `src/i18n/en.ts`. Priority languages from Coalition Against S
 - **Dual-use app list** (idea from ISDi): apps that are legitimate but often misused (family locators, remote-access tools), authored by us under CC BY 4.0, shown as "check you chose this".
 - **Clock and timeline view**: a simple timeline of install / update times for advocates, flagging installs at times the survivor says the phone was away.
 - **Report diff**: compare two snapshots of the same phone (what was installed or changed between checks).
+- **Leftovers of removed monitoring apps** (round-4 review, deferred): a Hack.lu 2026 talk abstract (pretalx.com/hack-lu-2026/talk/JA8RSF, 20 Oct 2026) says Hoverwatch/Snoopza keeps the Android ID on shared storage at `/sdcard/dev_<model>` and that it survives uninstall. Only the abstract was readable: whether it is a file or a folder and its exact name are unconfirmed, and listing `/sdcard/` reads the names of all top-level folders. Build it (allow exactly `ls /sdcard/`, keep only names matching `^dev_[A-Za-z0-9 _-]{1,40}$` before anything is stored, a medium "probably installed at some time; may no longer be installed" finding, "Permission denied" = could not check) once the slides or a sample confirm the name.
 - **Root-hiding signals**: Magisk hides its package; look at mount namespaces or SELinux status only if it can be done read-only and without false alarms.
 
 ## iOS: what is and is not possible

@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { toJson } from '../../src/iocs/indicators.ts';
+import { parseIndicatorJson, toJson } from '../../src/iocs/indicators.ts';
 import { loadIndicators } from '../../src/iocs/store.ts';
 import { DownloadError, updateIndicators, type FetchFn } from '../../src/iocs/update.ts';
-import { FIXED_NOW, ROOT, syntheticIndicators, tempDir } from '../helpers.ts';
+import { FIXED_NOW, ROOT, tempDir } from '../helpers.ts';
 
 // Build Echap-shaped files big enough to pass the "looks complete" check.
 function bigEchap(): { ioc: string; watch: string; csv: string } {
@@ -104,16 +104,18 @@ describe('choosing which indicator copy to use', () => {
   it('prefers a newer downloaded copy, and ignores a corrupt one with a warning', () => {
     const { dir, cleanup } = tempDir();
     try {
-      const newer = syntheticIndicators();
+      // 0.9.0: a downloaded copy must look complete (a real-sized list) and not be dated in the future.
+      const now = new Date('2027-06-01T00:00:00Z');
+      const newer = parseIndicatorJson(readFileSync(pinnedFile, 'utf8'));
       newer.source.commitDate = '2027-01-01T00:00:00Z';
       writeFileSync(path.join(dir, 'echap-indicators.json'), JSON.stringify(toJson(newer)));
-      assert.equal(loadIndicators({ dataDir: dir, pinnedFile }).origin, 'updated');
-      const older = syntheticIndicators();
+      assert.equal(loadIndicators({ dataDir: dir, pinnedFile, now }).origin, 'updated');
+      const older = parseIndicatorJson(readFileSync(pinnedFile, 'utf8'));
       older.source.commitDate = '2020-01-01T00:00:00Z';
       writeFileSync(path.join(dir, 'echap-indicators.json'), JSON.stringify(toJson(older)));
-      assert.equal(loadIndicators({ dataDir: dir, pinnedFile }).origin, 'pinned');
+      assert.equal(loadIndicators({ dataDir: dir, pinnedFile, now }).origin, 'pinned');
       writeFileSync(path.join(dir, 'echap-indicators.json'), '{"format": "broken"');
-      const r = loadIndicators({ dataDir: dir, pinnedFile });
+      const r = loadIndicators({ dataDir: dir, pinnedFile, now });
       assert.equal(r.origin, 'pinned');
       assert.equal(r.warnings.length, 1);
     } finally {

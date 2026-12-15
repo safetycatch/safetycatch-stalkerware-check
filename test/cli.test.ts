@@ -112,7 +112,7 @@ describe('collect and update-iocs through the CLI', () => {
       assert.match(io.out.join(''), /Snapshot saved to/);
       const scan = testIO({ cwd: dir });
       assert.equal(await main(['scan', '--snapshot', 'snap', '--json'], scan), 0);
-      assert.equal((JSON.parse(scan.out.join('')) as { source: { integrity: string } }).source.integrity, 'verified');
+      assert.equal((JSON.parse(scan.out.join('')) as { source: { integrity: string } }).source.integrity, 'consistent');
       // Collecting again into the same folder is refused, so evidence is never mixed.
       assert.equal(await main(['collect', '--adb', ADB, '--out', 'snap'], testIO({ exec: fake.exec, isFile: (p) => p === ADB, cwd: dir })), 1);
     } finally {

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { collectSnapshot, DeviceLostError } from '../collect/collector.ts';
 import { t } from '../i18n/index.ts';
-import { prepareSnapshotDir, SnapshotError } from '../snapshot/snapshot.ts';
+import { manifestFingerprint, prepareSnapshotDir, SnapshotError } from '../snapshot/snapshot.ts';
 import { CliError, connect, type CliIO, type Flags } from './context.ts';
 
 function stamp(d: Date): string {
@@ -38,10 +38,18 @@ export async function collectCommand(io: CliIO, flags: Flags): Promise<number> {
     if (error instanceof DeviceLostError) {
       io.stderr(`${t('collect.deviceLost', { error: error.message })}\n`);
       io.stdout(`${t('collect.done', { dir })}\n`);
+      printFingerprint(io, dir);
       return 1;
     }
     throw error;
   }
   io.stdout(`${t('collect.done', { dir })}\n${t('collect.doneNote', { dir })}\n`);
+  printFingerprint(io, dir);
   return 0;
+}
+
+/** 0.9.0: the manifest fingerprint, to be noted down apart from the snapshot and compared when it is checked later. */
+function printFingerprint(io: { stdout(text: string): void }, dir: string): void {
+  const hash = manifestFingerprint(dir);
+  if (hash !== undefined) io.stdout(`${t('collect.manifestHash', { hash })}\n`);
 }

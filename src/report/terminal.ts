@@ -76,7 +76,8 @@ export function renderTerminal(report: Report, options: TerminalOptions): string
   }
 
   heading(t('report.summaryHeading'));
-  if (report.overall === 'none') lines.push(`  ${paint('safe', `[${t('severity.tag.none')}]`)} ${t('report.overallNone')}`);
+  if (report.overall === 'none' && report.summary.incomplete) lines.push(`  ${paint('heading', `[${t('severity.tag.incomplete')}]`)} ${t('report.overallIncomplete')}`);
+  else if (report.overall === 'none') lines.push(`  ${paint('safe', `[${t('severity.tag.none')}]`)} ${t('report.overallNone')}`);
   else lines.push(`  ${tag(report.overall)} ${t('report.overall', { severity: t(`severity.${report.overall}`) })}`);
   for (const w of report.summary.warnings) para(`! ${w}`);
   para(report.summary.headline);

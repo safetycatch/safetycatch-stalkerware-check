@@ -17,7 +17,7 @@ import { CliError, connect, type CliIO, type Flags } from './context.ts';
 function loadIndicatorSet(io: CliIO, flags: Flags): LoadedIndicators {
   const dataDir = flags.dataDir ?? defaultDataDir({ env: io.env, platform: io.platform, homedir: io.homedir });
   try {
-    const opts: { explicitFile?: string; dataDir: string } = { dataDir };
+    const opts: { explicitFile?: string; dataDir: string; now?: Date } = { dataDir, now: io.now() };
     if (flags.iocs !== undefined) opts.explicitFile = path.resolve(io.cwd, flags.iocs);
     return loadIndicators(opts);
   } catch (error) {
@@ -30,10 +30,11 @@ export function analyse(snapshot: Snapshot, loaded: LoadedIndicators, options: {
   const index = new IndicatorIndex(loaded.set);
   const model = buildModel(snapshot, { indicators: index, recentDays: options.recentDays, hostNow: options.now, deepRequested: options.deep });
   const result = runRules(model);
-  const indicators: { set: typeof loaded.set; origin: typeof loaded.origin; path: string; ageDays?: number } = {
+  const indicators: { set: typeof loaded.set; origin: typeof loaded.origin; path: string; ageDays?: number; warnings: readonly string[] } = {
     set: loaded.set,
     origin: loaded.origin,
     path: loaded.path,
+    warnings: loaded.warnings,
   };
   const age = indicatorAgeDays(loaded.set, options.now);
   if (age !== undefined) indicators.ageDays = age;

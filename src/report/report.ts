@@ -1,6 +1,6 @@
 import { t, tk, tn } from '../i18n/index.ts';
 import { LINKS, SAFETY_LINKS, type LinkId } from '../i18n/links.ts';
-import type { IndicatorSet } from '../iocs/indicators.ts';
+import { countPackages, type IndicatorSet } from '../iocs/indicators.ts';
 import type { IndicatorOrigin } from '../iocs/store.ts';
 import type { AppModel, DeviceInfo, DeviceModel, SourceId } from '../model/types.ts';
 import { PRODUCT, REPORT_FORMAT } from '../product.ts';
@@ -50,10 +50,15 @@ export interface Report {
   format: typeof REPORT_FORMAT;
   tool: { name: string; version: string };
   generatedAt: string;
-  source: { kind: 'live' | 'snapshot'; path?: string; integrity: string; integrityProblems: string[]; aborted?: string };
+  source: { kind: 'live' | 'snapshot'; path?: string; integrity: string; integrityProblems: string[]; manifestSha256?: string; aborted?: string };
   device: DeviceInfo & { label: string };
   overall: Severity | 'none';
-  summary: { headline: string; notProof: string; counts: string; warnings: string[] };
+  /**
+   * `incomplete` (0.9.0): no warning signs, but the list of apps or the package
+   * details could not be read, so most checks could not run. Renderers then show
+   * a neutral "not checked" line instead of the green "none found".
+   */
+  summary: { headline: string; notProof: string; counts: string; warnings: string[]; incomplete: boolean };
   safety: { heading: string; paragraphs: string[]; links: ReportLink[] };
   apps: ReportApp[];
   deviceFindings: ReportFinding[];
@@ -83,7 +88,7 @@ export interface ReportInput {
   model: DeviceModel;
   result: EngineResult;
   snapshot: Snapshot;
-  indicators: { set: IndicatorSet; origin: IndicatorOrigin; path: string; ageDays?: number };
+  indicators: { set: IndicatorSet; origin: IndicatorOrigin; path: string; ageDays?: number; warnings?: readonly string[] };
   generatedAt: Date;
   deep: boolean;
 }
@@ -205,8 +210,14 @@ export function buildReport(input: ReportInput): Report {
   const manualChecks: string[] = [];
   if (result.notChecked.some((n) => n.ruleId.startsWith('device.user-ca'))) manualChecks.push(t('notChecked.manual.userCaCerts'));
 
-  const headline =
-    overall === 'critical'
+  const appDataUnread = (['packages', 'dumpsysPackage'] as const).some((id) => {
+    const state = model.sources.get(id);
+    return state === undefined || UNREAD_STATUSES.has(state.status);
+  });
+  const incomplete = overall === 'none' && appDataUnread;
+  const headline = incomplete
+    ? t('summary.incomplete')
+    : overall === 'critical'
       ? tn('summary.critical', Math.max(1, criticalApps))
       : overall === 'high'
         ? t('summary.high')
@@ -223,8 +234,8 @@ export function buildReport(input: ReportInput): Report {
   const about: string[] = [];
   about.push(
     t('about.iocs', {
-      apps: set.source.stats.apps,
-      packages: set.source.stats.packages,
+      apps: set.apps.length,
+      packages: countPackages(set),
       commit: set.source.commit?.slice(0, 12) ?? 'unknown',
       date: (set.source.commitDate ?? set.source.retrievedAt).slice(0, 10),
       license: LINKS.ccBy4,
@@ -237,6 +248,7 @@ export function buildReport(input: ReportInput): Report {
         ? t('about.iocsOrigin.updated', { path: input.indicators.path })
         : t('about.iocsOrigin.explicit', { path: input.indicators.path }),
   );
+  for (const w of input.indicators.warnings ?? []) about.push(w);
   if (input.indicators.ageDays !== undefined && input.indicators.ageDays > 90) about.push(t('about.iocsOld', { days: input.indicators.ageDays }));
   about.push(t('about.attribution', { repo: LINKS.echap }));
   about.push(
@@ -244,6 +256,7 @@ export function buildReport(input: ReportInput): Report {
       ? t('about.integrity.modified', { problems: snapshot.integrity.problems.slice(0, 5).join('; ') })
       : t(`about.integrity.${snapshot.integrity.status}`),
   );
+  if (snapshot.integrity.manifestSha256 !== undefined) about.push(t('about.manifestHash', { hash: snapshot.integrity.manifestSha256 }));
   about.push(model.nowSource === 'phone' ? t('about.clock', { time: model.info.deviceTimeLocal ?? new Date(model.nowMs).toISOString() }) : t('about.clockFallback', { source: model.nowSource }));
   about.push(t('about.deep', { state: t(input.deep ? 'about.deep.on' : 'about.deep.off') }));
 
@@ -255,6 +268,7 @@ export function buildReport(input: ReportInput): Report {
       kind: snapshot.origin.kind === 'live' ? 'live' : 'snapshot',
       integrity: snapshot.integrity.status,
       integrityProblems: snapshot.integrity.problems.slice(0, 50),
+      ...(snapshot.integrity.manifestSha256 !== undefined ? { manifestSha256: snapshot.integrity.manifestSha256 } : {}),
     },
     device: { ...model.info, label: deviceLabel(model.info) },
     overall,
@@ -263,6 +277,7 @@ export function buildReport(input: ReportInput): Report {
       notProof: t('summary.notProof'),
       counts: t('summary.counts', { apps: apps.length, settings: deviceFindings.length, notChecked: notChecked.filter((n) => n.reason !== 'not-requested').length }),
       warnings,
+      incomplete,
     },
     safety: {
       heading: t('safety.heading'),
@@ -293,8 +308,8 @@ export function buildReport(input: ReportInput): Report {
       repository: set.source.repository,
       commit: set.source.commit,
       date: set.source.commitDate ?? set.source.retrievedAt,
-      apps: set.source.stats.apps,
-      packages: set.source.stats.packages,
+      apps: set.apps.length,
+      packages: countPackages(set),
       license: set.source.license,
       attribution: set.source.attribution,
       origin: input.indicators.origin,

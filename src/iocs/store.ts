@@ -1,7 +1,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pinnedIndicatorsPath, UPDATED_INDICATORS_FILE } from '../paths.ts';
-import { IndicatorFormatError, parseIndicatorJson, type IndicatorSet } from './indicators.ts';
+import { checkAcceptable } from './echap.ts';
+import { IndicatorFormatError, mergeIndicatorSets, parseIndicatorJson, type IndicatorSet } from './indicators.ts';
 
 export type IndicatorOrigin = 'explicit' | 'updated' | 'pinned';
 
@@ -30,7 +31,7 @@ function dateOf(set: IndicatorSet): number {
  * Pick the indicator set for a scan: an explicit --iocs file, else the newer
  * of the downloaded copy (update-iocs) and the copy shipped with the tool.
  */
-export function loadIndicators(options: { explicitFile?: string; dataDir: string; pinnedFile?: string }): LoadedIndicators {
+export function loadIndicators(options: { explicitFile?: string; dataDir: string; pinnedFile?: string; now?: Date }): LoadedIndicators {
   if (options.explicitFile !== undefined) {
     return { set: readSet(options.explicitFile), origin: 'explicit', path: options.explicitFile, warnings: [] };
   }
@@ -51,7 +52,21 @@ export function loadIndicators(options: { explicitFile?: string; dataDir: string
       warnings.push(`The downloaded indicator copy at ${updatedPath} could not be read and was ignored: ${(error as Error).message}`);
     }
   }
-  if (updated && (!pinned || dateOf(updated) >= dateOf(pinned))) return { set: updated, origin: 'updated', path: updatedPath, warnings };
+  // 0.9.0: the downloaded copy chooses itself by its own date, so a planted or
+  // damaged file must not replace the shipped list: it must pass the same size
+  // check as update-iocs, must not be dated in the future, and is combined with
+  // the shipped copy instead of replacing it.
+  if (updated) {
+    const nowMs = (options.now ?? new Date()).getTime();
+    const problem = checkAcceptable(updated) ?? (dateOf(updated) > nowMs + 86_400_000 ? 'its date is in the future' : undefined);
+    if (problem !== undefined) {
+      warnings.push(`The downloaded indicator copy at ${updatedPath} was not used (${problem}); the copy that came with the tool was used instead.`);
+      updated = undefined;
+    }
+  }
+  if (updated && (!pinned || dateOf(updated) >= dateOf(pinned))) {
+    return { set: pinned ? mergeIndicatorSets(updated, pinned) : updated, origin: 'updated', path: updatedPath, warnings };
+  }
   if (pinned) return { set: pinned, origin: 'pinned', path: pinnedPath, warnings };
   throw new IndicatorFormatError(warnings.join(' '));
 }

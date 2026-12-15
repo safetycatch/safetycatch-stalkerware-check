@@ -42,7 +42,7 @@ describe('collect', () => {
       assert.ok(existsSync(path.join(out, 'SHA256SUMS')));
       assert.ok(progress.includes('collect.step.dumpsysPackage'));
       const snap = readSnapshotDir(out);
-      assert.equal(snap.integrity.status, 'verified');
+      assert.equal(snap.integrity.status, 'consistent');
       const fromCollect = analyse(snap, pinnedIndicators(), { recentDays: 30, now: FIXED_NOW, deep: false });
       const direct = scanFixture('stalkerware');
       const ids = (r: typeof direct): string[] => r.apps.flatMap((a) => a.findings.map((f) => `${a.pkg}:${f.ruleId}`)).filter((x) => !x.endsWith('apk-hash') && !x.endsWith('stalkerware-cert')).sort();

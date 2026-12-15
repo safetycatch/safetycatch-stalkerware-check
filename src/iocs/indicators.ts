@@ -74,6 +74,42 @@ export class IndicatorFormatError extends Error {
   }
 }
 
+/** Distinct package names in the list (counted, not taken from the file's statistics). */
+export function countPackages(set: IndicatorSet): number {
+  const seen = new Set<string>();
+  for (const app of set.apps) for (const pkg of app.packages) seen.add(pkg);
+  return seen.size;
+}
+
+const unique = (values: readonly string[]): string[] => [...new Set(values)];
+
+/**
+ * 0.9.0: the downloaded list combined with the copy that came with the tool.
+ * Apps are matched by type and name (the list has the same name once as
+ * stalkerware and once as watchware for some apps).
+ * Apps with the same name get the package names, certificates and aliases of
+ * both; samples are joined by hash. A downloaded file can therefore add
+ * indicators but never remove the shipped ones. (An app taken off the list
+ * upstream stays in until the next release of the tool ships a new copy.)
+ */
+export function mergeIndicatorSets(primary: IndicatorSet, extra: IndicatorSet): IndicatorSet {
+  const apps = new Map<string, IndicatorApp>();
+  for (const app of [...primary.apps, ...extra.apps]) {
+    const key = `${app.type}:${app.name.toLowerCase()}`;
+    const have = apps.get(key);
+    if (have === undefined) {
+      apps.set(key, { ...app, aliases: [...app.aliases], packages: [...app.packages], certificates: [...app.certificates] });
+    } else {
+      have.aliases = unique([...have.aliases, ...app.aliases]);
+      have.packages = unique([...have.packages, ...app.packages]);
+      have.certificates = unique([...have.certificates, ...app.certificates]);
+    }
+  }
+  const samples = new Map<string, IndicatorSample>();
+  for (const s of [...primary.samples, ...extra.samples]) if (!samples.has(s.sha256)) samples.set(s.sha256, s);
+  return { format: primary.format, source: primary.source, apps: [...apps.values()], samples: [...samples.values()] };
+}
+
 export function toJson(set: IndicatorSet): IndicatorSetJson {
   return { format: set.format, source: set.source, apps: set.apps, samples: set.samples.map((s) => [s.sha256, s.pkg, s.app]) };
 }

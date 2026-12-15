@@ -49,6 +49,8 @@ export const en = {
   'report.moreInfo': 'More information',
   'report.overall': 'Overall: {severity}',
   'report.overallNone': 'Overall: no warning signs found in the checks we could run',
+  'report.overallIncomplete': 'Overall: not checked. The list of apps on the phone could not be read, so most checks could not run.',
+  'severity.tag.incomplete': 'NOT CHECKED',
   'severity.tag.none': 'NONE FOUND',
   'report.htmlTitle': 'Phone check report ({date})',
   'report.skipLink': 'Skip to summary',
@@ -95,6 +97,8 @@ export const en = {
   'summary.medium': 'We found some warning signs worth checking.',
   'summary.low': 'We found a few minor things to check.',
   'summary.none': 'We did not find warning signs in the checks we could run.',
+  'summary.incomplete':
+    'We could not read the list of apps or their details from this phone, so this is not a clean result: most checks did not run. See "Information we could not read" below, then try the check again (unlock the phone and keep it connected).',
   'summary.notProof': 'This is not proof either way. No tool can show that a phone is free of monitoring.',
   'summary.counts': 'Apps to look at: {apps}. Phone settings to look at: {settings}. Checks we could not fully run: {notChecked}.',
   'summary.integrityModified': 'Warning: some snapshot files changed after they were collected, so this report may not match the phone.',
@@ -140,11 +144,13 @@ export const en = {
   // About
   'about.iocs': 'Stalkerware list: Echap stalkerware-indicators, {apps} apps and {packages} package names, version {commit} ({date}). Licensed CC BY 4.0: {license}.',
   'about.iocsOrigin.pinned': 'This is the copy that came with the tool.',
-  'about.iocsOrigin.updated': 'Downloaded with update-iocs: {path}',
+  'about.iocsOrigin.updated': 'Downloaded with update-iocs: {path}. The apps of the copy that came with the tool are kept as well.',
   'about.iocsOrigin.explicit': 'Loaded from: {path}',
   'about.iocsOld': 'The stalkerware list is {days} days old. On a safe computer, run "safetycatch-phone update-iocs" to get the newest list.',
   'about.attribution': 'Indicator data by Echap (https://echap.eu.org/) and contributors: {repo}',
-  'about.integrity.verified': 'Snapshot check: all files match the fingerprints saved when they were collected.',
+  'about.integrity.consistent':
+    'Snapshot check: every file matches the fingerprint in the manifest stored with it. This cannot show that a file and the manifest were not changed together: compare the manifest fingerprint below with the one shown when the snapshot was made.',
+  'about.manifestHash': 'Manifest fingerprint (SHA-256): {hash}',
   'about.integrity.modified': 'Snapshot check: some files changed after collection: {problems}',
   'about.integrity.no-manifest': 'Snapshot check: this snapshot has no manifest, so we cannot confirm the files were not changed.',
   'about.integrity.live': 'Data was read directly from the phone during this check.',
@@ -711,6 +717,8 @@ Read the safety advice in the README before you change anything.`,
   'collect.step.certificates': 'Reading who signed each app file (--deep)',
   'collect.step.hashes': 'Fingerprinting app files (--deep, can take a few minutes)',
   'collect.done': 'Snapshot saved to: {dir}',
+  'collect.manifestHash':
+    'Manifest fingerprint (SHA-256): {hash}\nWrite it down or take a photo of it, and keep it apart from the snapshot. When the snapshot is checked later, the report shows this fingerprint again only if manifest.json was not changed.',
   'collect.doneNote':
     'It holds technical information about the phone and its apps (no messages, photos, contacts or call history). Keep it somewhere safe. To make a report from it later, run: safetycatch-phone scan --snapshot "{dir}"',
   'collect.deviceLost': 'The phone disconnected before the check finished ({error}). What was read so far was kept.',

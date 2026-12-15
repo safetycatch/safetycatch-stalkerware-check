@@ -36,6 +36,7 @@ a:focus,summary:focus,.skip:focus{outline:3px solid var(--link);outline-offset:2
 .sev-medium{color:var(--medium);border-left-color:var(--medium)}
 .sev-low{color:var(--low);border-left-color:var(--low)}
 .sev-safe{color:var(--safe);border-left-color:var(--safe)}
+.sev-unchecked{color:var(--fg);border-left-color:var(--border)}
 .card.sev-critical,.card.sev-high,.card.sev-medium,.card.sev-low,.card.sev-safe{color:var(--fg)}
 .finding{border-top:1px solid var(--border);padding-top:.3rem;margin-top:.6rem}
 .finding:first-of-type{border-top:none}
@@ -108,7 +109,7 @@ ${report.safety.paragraphs.map((p) => `<p>${e(p)}</p>`).join('\n')}
 
   // Summary.
   parts.push(`<section id="summary" aria-labelledby="summary-h"><h2 id="summary-h">${e(t('report.summaryHeading'))}</h2>
-<p>${report.overall === 'none' ? `<span class="badge sev-safe">${e(t('severity.tag.none'))}</span><strong>${e(t('report.overallNone'))}</strong>` : `${badge(report.overall)}<strong>${e(t('report.overall', { severity: t(`severity.${report.overall}`) }))}</strong>`}</p>
+<p>${report.overall === 'none' && report.summary.incomplete ? `<span class="badge sev-unchecked">${e(t('severity.tag.incomplete'))}</span><strong>${e(t('report.overallIncomplete'))}</strong>` : report.overall === 'none' ? `<span class="badge sev-safe">${e(t('severity.tag.none'))}</span><strong>${e(t('report.overallNone'))}</strong>` : `${badge(report.overall)}<strong>${e(t('report.overall', { severity: t(`severity.${report.overall}`) }))}</strong>`}</p>
 ${report.summary.warnings.map((w) => `<p class="warning">${e(w)}</p>`).join('\n')}
 <p>${e(report.summary.headline)}</p>
 <p>${e(report.summary.notProof)}</p>

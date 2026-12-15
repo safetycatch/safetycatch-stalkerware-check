@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { knownSnapshotFiles } from '../collect/steps.ts';
+import { COLLECT_STEPS, knownSnapshotFiles, SETTINGS_STEP, STEP_IDS } from '../collect/steps.ts';
 import { PRODUCT, SNAPSHOT_FORMAT } from '../product.ts';
 
 // A snapshot is a folder of raw ADB outputs plus manifest.json (what ran,
@@ -43,13 +43,40 @@ export interface StepOutput {
   record?: StepRecord;
 }
 
-type IntegrityStatus = 'verified' | 'modified' | 'no-manifest' | 'live';
+// 0.9.0: 'consistent' (was 'verified'): every file matches its record in the
+// manifest that sits next to it. Someone who edits a file and its record
+// together keeps that state, so it is not proof; the manifest fingerprint,
+// shown when the snapshot was made, is what can be compared out of band.
+type IntegrityStatus = 'consistent' | 'modified' | 'no-manifest' | 'live';
 
 export interface Snapshot {
   origin: { kind: 'live'; serial: string } | { kind: 'directory'; path: string };
   manifest?: SnapshotManifest;
   outputs: Map<string, StepOutput>;
-  integrity: { status: IntegrityStatus; problems: string[] };
+  integrity: { status: IntegrityStatus; problems: string[]; manifestSha256?: string };
+}
+
+/**
+ * Steps every snapshot of this tool has always had. A finished snapshot
+ * without one of them was cut down after it was made.
+ */
+const CORE_STEPS: readonly string[] = [STEP_IDS.getprop, STEP_IDS.pmPaths, STEP_IDS.pmInstallers, STEP_IDS.pmSystem, STEP_IDS.pmThirdParty, STEP_IDS.dumpsysPackage, SETTINGS_STEP.id];
+
+/**
+ * Step ids a finished snapshot must list: the core steps, and every planned
+ * step when the snapshot was made by this same version (older versions had
+ * fewer steps). Interrupted snapshots are not judged this way.
+ */
+function expectedSteps(manifest: SnapshotManifest): string[] {
+  if (manifest.aborted !== undefined || manifest.completedAt === undefined || manifest.tool.name !== PRODUCT.id) return [];
+  if (manifest.tool.version !== PRODUCT.version) return [...CORE_STEPS];
+  return [...COLLECT_STEPS.map((s) => s.id), SETTINGS_STEP.id];
+}
+
+/** SHA-256 of a snapshot folder's manifest.json as it is on disk, or undefined when there is none. */
+export function manifestFingerprint(dir: string): string | undefined {
+  const text = readRegularFile(path.join(dir, 'manifest.json'), MAX_MANIFEST_BYTES);
+  return text === undefined ? undefined : sha256OfText(text);
 }
 
 export function sha256OfText(text: string): string {
@@ -164,8 +191,15 @@ export function readSnapshotDir(dir: string): Snapshot {
     outputs.set(id, output);
   }
   if (outputs.size === 0) throw new SnapshotError(`${dir} does not contain any snapshot files`);
-  const status: IntegrityStatus = manifest === undefined ? 'no-manifest' : problems.length > 0 ? 'modified' : 'verified';
+  if (manifest) {
+    const files = knownSnapshotFiles();
+    for (const id of expectedSteps(manifest)) {
+      if (!records.has(id) && !outputs.has(id)) problems.push(`${files.get(id) ?? id} is missing and not listed in the manifest, although every finished snapshot has it`);
+    }
+  }
+  const status: IntegrityStatus = manifest === undefined ? 'no-manifest' : problems.length > 0 ? 'modified' : 'consistent';
   const snapshot: Snapshot = { origin: { kind: 'directory', path: dir }, outputs, integrity: { status, problems } };
+  if (manifestText !== undefined) snapshot.integrity.manifestSha256 = sha256OfText(manifestText);
   if (manifest) snapshot.manifest = manifest;
   return snapshot;
 }

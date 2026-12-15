@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { INDICATORS_FORMAT } from '../product.ts';
 import { isPackageName, isSha1Hex, isSha256Hex } from '../util/validate.ts';
-import { IndicatorFormatError, type IndicatorApp, type IndicatorFileRef, type IndicatorSample, type IndicatorSet, type IndicatorType } from './indicators.ts';
+import { countPackages, IndicatorFormatError, type IndicatorApp, type IndicatorFileRef, type IndicatorSample, type IndicatorSet, type IndicatorType } from './indicators.ts';
 import { parseYamlSubset, type YamlValue } from './yaml-subset.ts';
 
 export const ECHAP = {
@@ -207,6 +207,8 @@ export function convertEchap(raw: EchapRawFiles, info: EchapSourceInfo): Indicat
 /** Sanity check before replacing a stored set with a freshly downloaded one. */
 export function checkAcceptable(set: IndicatorSet): string | undefined {
   if (set.apps.length < MIN_ACCEPTED_APPS) return `only ${set.apps.length} apps (expected at least ${MIN_ACCEPTED_APPS})`;
-  if (set.source.stats.packages < MIN_ACCEPTED_PACKAGES) return `only ${set.source.stats.packages} package names (expected at least ${MIN_ACCEPTED_PACKAGES})`;
+  // Counted from the list itself, not from the file's own statistics, which anyone writing the file can set.
+  const packages = countPackages(set);
+  if (packages < MIN_ACCEPTED_PACKAGES) return `only ${packages} package names (expected at least ${MIN_ACCEPTED_PACKAGES})`;
   return undefined;
 }

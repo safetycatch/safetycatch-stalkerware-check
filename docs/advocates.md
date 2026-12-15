@@ -33,7 +33,7 @@ safetycatch-phone scan --snapshot case-123-2026-11-26 --html case-123-report.htm
 
 ## Evidence handling
 
-- The snapshot folder contains `manifest.json` (times, commands, exit codes, SHA-256 of each file) and `SHA256SUMS`. Anyone can verify it: `sha256sum -c SHA256SUMS` (Linux/macOS) or by re-running `safetycatch-phone scan --snapshot`, which reports "verified" or lists changed files.
+- The snapshot folder contains `manifest.json` (times, commands, exit codes, SHA-256 of each file) and `SHA256SUMS`. Anyone can verify it: `sha256sum -c SHA256SUMS` (Linux/macOS) or by re-running `safetycatch-phone scan --snapshot`, which reports "consistent" or lists changed and missing files. "Consistent" means each file matches the manifest stored next to it; someone who changes a file and the manifest together keeps that state. So `collect` prints the manifest's own fingerprint (SHA-256) at the end: write it down or photograph it, keep it apart from the snapshot, and compare it with the "Manifest fingerprint" line in the report's About section (0.9.0).
 - Keep the snapshot unchanged; copy it rather than editing it. Record where it is stored and who had access.
 - `collect` refuses to write into a folder that already has files, so separate checks never mix.
 - This is not a forensic acquisition. For court cases, contact a forensic expert before changing anything on the phone; the snapshot helps them decide what to collect. Do not remove apps or factory-reset before deciding about evidence.

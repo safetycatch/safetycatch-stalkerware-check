@@ -4,6 +4,25 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-16
+
+Fixes from the round-4 review (multi-agent audit with an independent check of every finding).
+
+### Changed
+
+- **The snapshot check no longer says "verified".** It compared each file only with the manifest stored next to it, so editing a file and its manifest record together, or deleting a step and its record, still read "all files match". The status is now `consistent` (also in the JSON report's `source.integrity`, which said `verified`), and the About line says what it cannot show. `collect` now prints the SHA-256 of `manifest.json` at the end, to be written down or photographed and kept apart from the snapshot; the report shows the same fingerprint (About section, and `source.manifestSha256` in JSON) so the two can be compared. A finished snapshot that lacks a step every snapshot has (the package lists, the package dump, `getprop`, settings), or any planned step when it was made by this same version, is now `modified` with the missing file named. Interrupted snapshots are not judged this way. docs/advocates.md explains it.
+- **No green "none found" when the app list could not be read.** When the package lists or the package dump could not be read at all, no app check could run, yet the report opened with the green "[NONE FOUND] Overall: no warning signs found in the checks we could run". It now shows "[NOT CHECKED] Overall: not checked. The list of apps on the phone could not be read, so most checks could not run." and a headline that says this is not a clean result (JSON: `summary.incomplete: true`). The exit code is still 0, as documented.
+
+### Security
+
+- **A downloaded indicator file could replace the shipped list by its own date.** The copy saved by `update-iocs` was preferred whenever its self-declared date was newer, with no size check, so a stale-looking but future-dated or planted file with one app replaced the 176-app list, and the report printed the file's own app and package counts. Now the downloaded copy must pass the same "looks complete" check as `update-iocs` (at least 50 apps and 100 package names, counted from the list itself), must not be dated more than a day in the future, and is **combined** with the shipped copy instead of replacing it, so it can add indicators but never remove them (an app taken off the list upstream stays in until the next release of this tool). A rejected copy is named, with the reason, on the console and in the report's About section. The app and package counts shown are counted from the list in use.
+
+### Deferred
+
+- Leftover files of removed Hoverwatch/Snoopza installs on shared storage: only a talk abstract describes them; see ROADMAP.
+
+- 8 tests in `test/audit-0.9.test.ts` (259 in all); one loader test rewritten for the stricter check.
+
 ## [0.8.0] - 2026-12-16
 
 Two items from the second audit, written against AOSP source. **Built from AOSP source and synthetic test files; not yet run on a real phone.**
