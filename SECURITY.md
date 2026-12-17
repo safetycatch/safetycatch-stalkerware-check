@@ -24,7 +24,8 @@ Because this tool is used by people at risk, we treat these as security issues, 
 ## Supported versions
 
 | Version | Supported |
-| --- | --- |
-| 0.1.x | Yes |
+|---|---|
+| 0.9.x (latest) | yes |
+| older | no |
 
 Only the latest release receives fixes.

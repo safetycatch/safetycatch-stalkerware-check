@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-17
+
+### Fixed
+
+- **An error file added to a snapshot after collection was read as evidence (round-5 finding GRD-F7).** For each step, `<step>.stderr.txt` was read whenever it existed and joined to the step's output before parsing (for the package lists, roles, device policy, app operations and launcher reads), but it was compared with the manifest only when the manifest listed one. Collection writes and lists an error file only when there was error output, so an unlisted one was added later: it could add fake package lines while the snapshot still showed "consistent". Such a file is now not used, and the snapshot shows "modified" with the file named. A listed error file is used and checked against its hash as before.
+
+### Added
+
+- `AGENTS.md` (rules for coding agents) and `scripts/check-docs.ts`, run by `pnpm run check` and therefore in CI: the version has a CHANGELOG heading, SECURITY.md names the current release line, repository-relative links resolve, and the scripts AGENTS.md names exist. SECURITY.md now names 0.9.x.
+
+### Checked
+
+- `test/audit-0.9.1.test.ts` (2 tests). Built from AOSP formats and synthetic snapshots; not run on a real phone.
+
 ## [0.9.0] - 2026-12-16
 
 Fixes from the round-4 review (multi-agent audit with an independent check of every finding).

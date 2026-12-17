@@ -176,7 +176,8 @@ export function readSnapshotDir(dir: string): Snapshot {
       if (records.has(id)) problems.push(`${file} is listed in the manifest but missing`);
       continue;
     }
-    const stderr = readRegularFile(path.join(dir, stderrFileName(file)), MAX_FILE_BYTES) ?? '';
+    const stderrRead = readRegularFile(path.join(dir, stderrFileName(file)), MAX_FILE_BYTES);
+    let stderr = stderrRead ?? '';
     const record = records.get(id);
     const output: StepOutput = { id, stdout, stderr };
     if (record) {
@@ -184,6 +185,13 @@ export function readSnapshotDir(dir: string): Snapshot {
       if (record.sha256 !== sha256OfText(stdout)) problems.push(`${file} has changed since it was collected`);
       if (record.stderrSha256 !== undefined && record.stderrSha256 !== sha256OfText(stderr)) {
         problems.push(`${stderrFileName(file)} has changed since it was collected`);
+      } else if (record.stderrSha256 === undefined && stderrRead !== undefined) {
+        // 0.9.1 (round-5 GRD-F7): collection writes an error file only when there was error output, and lists it in
+        // the manifest. An error file the manifest does not know was added later. Its text is parsed together with
+        // the step's output (fake package lines, for example), so it is not used, and the snapshot counts as modified.
+        problems.push(`${stderrFileName(file)} is not listed in the manifest and was not used`);
+        stderr = '';
+        output.stderr = '';
       }
     } else if (manifest) {
       problems.push(`${file} is not listed in the manifest`);
